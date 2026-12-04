@@ -7,6 +7,10 @@ WPF-Client (MVVM) · ASP.NET Core Web API · SQLite / Entity Framework Core · .
 - `Dokumentation/` – Programmspezifikation (Word, später PDF) und Diagramme (Mermaid-Quellen + PNG)
 - `src/` – Visual-Studio-Solution (folgt ab Sprint 1)
 
+## Planung
+- [Sprint-Board (GitHub Projects)](https://github.com/users/DevArchitect-Eng/projects/4) – Taskboard mit den Tickets aller Sprints
+- [Tickets und Meilensteine](https://github.com/DevArchitect-Eng/Personalverwaltung/milestones) – Sprint 1 bis 3 und Abschluss
+
 ## Voraussetzungen
 - Windows 10/11
 - Visual Studio 2026 mit den Workloads „ASP.NET und Webentwicklung“ und „.NET-Desktopentwicklung“
