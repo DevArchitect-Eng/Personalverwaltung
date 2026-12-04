@@ -44,6 +44,54 @@ Sprint 3 (30.11.–04.12.): WPF Urlaub, Tests, README. (Die Sprint-Daten sind nu
 tatsächliche Abgabe ist am 16.12.2026.)
 Der Schüler muss den Code erklären können: verständlich kommentieren, keine unnötigen Abstraktionen.
 
+## Tickets (GitHub Issues)
+Aufbau wie im Projekt PeakHabit. Gilt für jedes neue Issue, auch für Folge-Tickets.
+
+Titel: Englisch, Imperativ, wie eine Commit-Betreffzeile ohne Prefix
+(z. B. `Return 409 when vacation requests overlap`). Body auf Deutsch.
+
+Body – Format nach der tatsächlichen Größe wählen (ein Einzeiler-Bug bekommt keine Funktionsumfang-Überschrift):
+
+Kleiner/klarer Bug:
+```markdown
+**Problem**
+<was ist kaputt oder fehlt, so konkret wie möglich, mit Datei/Zeile>
+
+**Vorschlag**
+<falls schon eine Lösungsidee erkennbar ist>
+```
+
+Größeres Feature oder Aufgabe:
+```markdown
+## Ziel
+<worum geht es; Bezug zur Spezifikation, z. B. US-05, TF-07>
+
+## Funktionsumfang
+- <konkrete Punkte>
+
+## Offene Fragen / zu klären bei Umsetzung
+- <Unklarheiten, die erst bei der Umsetzung geklärt werden>
+
+## Akzeptanzkriterien
+- [ ] ...
+```
+Akzeptanzkriterien sind optional, aber empfohlen: Sie sagen eindeutig, wann das Ticket fertig ist.
+Beim Abschließen die erledigten Kriterien abhaken.
+
+Labels:
+- Pflicht: `bug` **oder** `enhancement`.
+- Dazu passende Bereichs-Labels: `api`, `client`, `tests`, `doku`, `user-story`, `technisch`.
+  Keine neuen Labels erfinden.
+
+Meilenstein: der passende Sprint bzw. `Abschluss`. Jedes Issue kommt aufs
+[Sprint-Board](https://github.com/users/DevArchitect-Eng/projects/4), neue Tickets starten im ersten Status.
+
+Abhängigkeiten: Das Board hat kein Blocker-Feld. Abhängigkeiten deshalb als Text in den Body schreiben
+(„braucht #12", „nach #12", „blockiert durch #12", „siehe #12"). Ohne so eine Formulierung gilt ein Ticket als unabhängig.
+
+Ausreichend spezifiziert ist ein Ticket, wenn man direkt mit der Umsetzung anfangen kann,
+ohne sofort nachfragen zu müssen. Spätere Präzisierungen gehören in die Issue-Kommentare – die werden beim Umsetzen mitgelesen.
+
 ## Commits
 Format:
 ```
