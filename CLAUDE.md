@@ -24,17 +24,18 @@ Wenn sich beim Programmieren etwas ändert, Diagramm (.mmd + PNG) und Spezifikat
 - Abteilung mit Mitarbeitern löschen → 409
 - Enddatum < Startdatum → 400
 - Überschneidung mit beantragtem/genehmigtem Antrag desselben Mitarbeiters → 409
-- Genehmigen/Ablehnen nur im Status Beantragt, sonst 409
+- Ändern (Zeitraum, Kommentar), Genehmigen und Ablehnen nur im Status Beantragt, sonst 409; beim Ändern zählt der Antrag selbst bei der Überschneidung nicht mit
 - Werktage = Mo–Fr zwischen Start und Ende inkl., ohne Feiertage
 - Fehler als ProblemDetails
 - Datumsformat in JSON und Oberfläche: dd-MM-yyyy (eigener JsonConverter für DateOnly in API und Client)
 
 ## Endpunkte
 Siehe Kapitel 8 der Spezifikation: `/api/abteilungen`, `/api/mitarbeiter?suche=&abteilungId=`,
-`/api/urlaubsantraege?mitarbeiterId=&status=`, `PUT /api/urlaubsantraege/{id}/genehmigen|ablehnen`.
+`/api/urlaubsantraege?mitarbeiterId=&status=`, `PUT /api/urlaubsantraege/{id}` (ändern),
+`PUT /api/urlaubsantraege/{id}/genehmigen|ablehnen`.
 
 ## Tests
-Testfälle TF-01 bis TF-16 aus Kapitel 11.2 als automatisierte xUnit-Tests umsetzen
+Testfälle TF-01 bis TF-16 sowie TF-19 und TF-20 aus Kapitel 11.2 als automatisierte xUnit-Tests umsetzen
 (Testnamen mit TF-Nummer beginnen, z. B. `TF04_DoppelteEmail_Liefert409`). TF-17/18 sind manuell.
 
 ## Vorgehen

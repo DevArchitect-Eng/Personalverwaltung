@@ -56,6 +56,7 @@ classDiagram
     <<interface>>
     +GetAllAsync(mitarbeiterId, status) List~UrlaubsantragDto~
     +CreateAsync(dto) UrlaubsantragDto
+    +UpdateAsync(id, dto) bool
     +GenehmigenAsync(id) bool
     +AblehnenAsync(id) bool
     +DeleteAsync(id) bool

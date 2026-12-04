@@ -9,6 +9,7 @@ flowchart LR
     UC6(["US-06 Mitarbeiter filtern"])
     UC7(["US-07 Urlaubsantrag erfassen"])
     UC8(["US-07 Urlaubsantrag genehmigen / ablehnen"])
+    UC9(["US-07 Urlaubsantrag ändern"])
     UCV(["Eingaben validieren"])
   end
   HR --- UC1
@@ -19,7 +20,9 @@ flowchart LR
   HR --- UC6
   HR --- UC7
   HR --- UC8
+  HR --- UC9
   UC2 -. "«include»" .-> UCV
   UC3 -. "«include»" .-> UCV
   UC7 -. "«include»" .-> UCV
+  UC9 -. "«include»" .-> UCV
   UC6 -. "«extend»" .-> UC1

@@ -34,7 +34,10 @@ classDiagram
   }
   class UrlaubViewModel {
     +ObservableCollection~UrlaubsantragDto~ Antraege
+    +UrlaubsantragDto? Ausgewaehlt
     +ICommand BeantragenCommand
+    +ICommand AendernCommand
+    +ICommand LoeschenCommand
     +ICommand GenehmigenCommand
     +ICommand AblehnenCommand
   }
