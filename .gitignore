@@ -1,0 +1,17 @@
+# macOS
+.DS_Store
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Build-Ausgaben
+bin/
+obj/
+TestResults/
+
+# SQLite-Datenbank (wird per Migration/Seed neu erzeugt)
+*.db
+*.db-shm
+*.db-wal

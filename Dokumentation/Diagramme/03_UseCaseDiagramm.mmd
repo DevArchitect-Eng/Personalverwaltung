@@ -1,0 +1,25 @@
+flowchart LR
+  HR(["👤 HR-Mitarbeiter"])
+  subgraph System["System: Personalverwaltung"]
+    UC1(["US-01 Mitarbeiterliste anzeigen"])
+    UC2(["US-02 Mitarbeiter anlegen"])
+    UC3(["US-03 Mitarbeiter bearbeiten"])
+    UC4(["US-04 Mitarbeiter löschen"])
+    UC5(["US-05 Abteilungen verwalten"])
+    UC6(["US-06 Mitarbeiter filtern"])
+    UC7(["US-07 Urlaubsantrag erfassen"])
+    UC8(["US-07 Urlaubsantrag genehmigen / ablehnen"])
+    UCV(["Eingaben validieren"])
+  end
+  HR --- UC1
+  HR --- UC2
+  HR --- UC3
+  HR --- UC4
+  HR --- UC5
+  HR --- UC6
+  HR --- UC7
+  HR --- UC8
+  UC2 -. "«include»" .-> UCV
+  UC3 -. "«include»" .-> UCV
+  UC7 -. "«include»" .-> UCV
+  UC6 -. "«extend»" .-> UC1

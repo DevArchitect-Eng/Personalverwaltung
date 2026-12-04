@@ -1,0 +1,25 @@
+erDiagram
+  ABTEILUNG ||--o{ MITARBEITER : "hat"
+  MITARBEITER ||--o{ URLAUBSANTRAG : "stellt"
+  ABTEILUNG {
+    int Id PK
+    string Name "NOT NULL, UNIQUE, max 100"
+  }
+  MITARBEITER {
+    int Id PK
+    string Vorname "NOT NULL, max 50"
+    string Nachname "NOT NULL, max 50"
+    string Email "NOT NULL, UNIQUE, max 100"
+    string Position "NULL, max 100"
+    date Eintrittsdatum "NOT NULL"
+    int AbteilungId FK "NOT NULL"
+  }
+  URLAUBSANTRAG {
+    int Id PK
+    int MitarbeiterId FK "NOT NULL"
+    date Startdatum "NOT NULL"
+    date Enddatum "NOT NULL"
+    string Kommentar "NULL, max 250"
+    int Status "0=Beantragt 1=Genehmigt 2=Abgelehnt"
+    datetime ErstelltAm "NOT NULL"
+  }

@@ -1,0 +1,77 @@
+classDiagram
+  direction LR
+  class Abteilung {
+    +int Id
+    +string Name
+    +List~Mitarbeiter~ Mitarbeiter
+  }
+  class Mitarbeiter {
+    +int Id
+    +string Vorname
+    +string Nachname
+    +string Email
+    +string? Position
+    +DateOnly Eintrittsdatum
+    +int AbteilungId
+    +Abteilung Abteilung
+    +List~Urlaubsantrag~ Urlaubsantraege
+  }
+  class Urlaubsantrag {
+    +int Id
+    +int MitarbeiterId
+    +DateOnly Startdatum
+    +DateOnly Enddatum
+    +string? Kommentar
+    +UrlaubsStatus Status
+    +DateTime ErstelltAm
+    +int BerechneWerktage()
+  }
+  class UrlaubsStatus {
+    <<enumeration>>
+    Beantragt
+    Genehmigt
+    Abgelehnt
+  }
+  class PersonalDbContext {
+    +DbSet~Abteilung~ Abteilungen
+    +DbSet~Mitarbeiter~ Mitarbeiter
+    +DbSet~Urlaubsantrag~ Urlaubsantraege
+  }
+  class IMitarbeiterService {
+    <<interface>>
+    +GetAllAsync(suche, abteilungId) List~MitarbeiterDto~
+    +GetByIdAsync(id) MitarbeiterDto?
+    +CreateAsync(dto) MitarbeiterDto
+    +UpdateAsync(id, dto) bool
+    +DeleteAsync(id) bool
+  }
+  class IAbteilungService {
+    <<interface>>
+    +GetAllAsync() List~AbteilungDto~
+    +CreateAsync(dto) AbteilungDto
+    +UpdateAsync(id, dto) bool
+    +DeleteAsync(id) bool
+  }
+  class IUrlaubsantragService {
+    <<interface>>
+    +GetAllAsync(mitarbeiterId, status) List~UrlaubsantragDto~
+    +CreateAsync(dto) UrlaubsantragDto
+    +GenehmigenAsync(id) bool
+    +AblehnenAsync(id) bool
+    +DeleteAsync(id) bool
+  }
+  class MitarbeiterController
+  class AbteilungenController
+  class UrlaubsantraegeController
+  Abteilung "1" --> "0..*" Mitarbeiter
+  Mitarbeiter "1" --> "0..*" Urlaubsantrag
+  Urlaubsantrag --> UrlaubsStatus
+  MitarbeiterController --> IMitarbeiterService
+  AbteilungenController --> IAbteilungService
+  UrlaubsantraegeController --> IUrlaubsantragService
+  IMitarbeiterService <|.. MitarbeiterService
+  IAbteilungService <|.. AbteilungService
+  IUrlaubsantragService <|.. UrlaubsantragService
+  MitarbeiterService --> PersonalDbContext
+  AbteilungService --> PersonalDbContext
+  UrlaubsantragService --> PersonalDbContext

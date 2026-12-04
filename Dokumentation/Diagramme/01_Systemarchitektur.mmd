@@ -1,0 +1,14 @@
+flowchart LR
+  subgraph PC1["Arbeitsplatz-PC 1"]
+    C1["WPF-Client<br/>(Personalverwaltung.Client)"]
+  end
+  subgraph PC2["Arbeitsplatz-PC 2"]
+    C2["WPF-Client<br/>(Personalverwaltung.Client)"]
+  end
+  subgraph SRV["Server"]
+    API["ASP.NET Core Web API<br/>(Personalverwaltung.Api)"]
+    DB[("SQLite-Datenbank<br/>personal.db")]
+    API -- "Entity Framework Core" --> DB
+  end
+  C1 -- "HTTP / REST (JSON)" --> API
+  C2 -- "HTTP / REST (JSON)" --> API

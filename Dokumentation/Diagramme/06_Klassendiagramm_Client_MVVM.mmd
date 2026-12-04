@@ -1,0 +1,68 @@
+classDiagram
+  direction LR
+  class ViewModelBase {
+    <<abstract>>
+    +event PropertyChanged
+    #OnPropertyChanged(name)
+    #SetProperty(ref field, value) bool
+  }
+  class RelayCommand {
+    +RelayCommand(execute, canExecute)
+    +Execute(param)
+    +CanExecute(param) bool
+  }
+  class MainViewModel {
+    +MitarbeiterViewModel MitarbeiterVM
+    +AbteilungenViewModel AbteilungenVM
+    +UrlaubViewModel UrlaubVM
+  }
+  class MitarbeiterViewModel {
+    +ObservableCollection~MitarbeiterDto~ Mitarbeiter
+    +MitarbeiterDto? Ausgewaehlt
+    +string Suchtext
+    +AbteilungDto? FilterAbteilung
+    +ICommand LadenCommand
+    +ICommand NeuCommand
+    +ICommand SpeichernCommand
+    +ICommand LoeschenCommand
+  }
+  class AbteilungenViewModel {
+    +ObservableCollection~AbteilungDto~ Abteilungen
+    +AbteilungDto? Ausgewaehlt
+    +ICommand SpeichernCommand
+    +ICommand LoeschenCommand
+  }
+  class UrlaubViewModel {
+    +ObservableCollection~UrlaubsantragDto~ Antraege
+    +ICommand BeantragenCommand
+    +ICommand GenehmigenCommand
+    +ICommand AblehnenCommand
+  }
+  class IApiClient {
+    <<interface>>
+    +GetMitarbeiterAsync(suche, abteilungId)
+    +CreateMitarbeiterAsync(dto)
+    +UpdateMitarbeiterAsync(id, dto)
+    +DeleteMitarbeiterAsync(id)
+    +GetAbteilungenAsync()
+    +...()
+  }
+  class ApiClient {
+    -HttpClient http
+  }
+  class MainWindow {
+    <<View / XAML>>
+  }
+  ViewModelBase <|-- MainViewModel
+  ViewModelBase <|-- MitarbeiterViewModel
+  ViewModelBase <|-- AbteilungenViewModel
+  ViewModelBase <|-- UrlaubViewModel
+  MainViewModel o-- MitarbeiterViewModel
+  MainViewModel o-- AbteilungenViewModel
+  MainViewModel o-- UrlaubViewModel
+  MitarbeiterViewModel ..> RelayCommand
+  MitarbeiterViewModel --> IApiClient
+  AbteilungenViewModel --> IApiClient
+  UrlaubViewModel --> IApiClient
+  IApiClient <|.. ApiClient
+  MainWindow ..> MainViewModel : DataContext

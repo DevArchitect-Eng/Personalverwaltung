@@ -1,0 +1,29 @@
+flowchart TB
+  subgraph Client["«component» Personalverwaltung.Client (WPF)"]
+    V["Views (XAML)"]
+    VM["ViewModels"]
+    AC["ApiClient"]
+    V -->|"Data Binding"| VM
+    VM --> AC
+  end
+  subgraph Shared["«component» Personalverwaltung.Shared"]
+    DTO["DTOs + Enums"]
+  end
+  subgraph Api["«component» Personalverwaltung.Api"]
+    CTRL["Controllers"]
+    SVC["Services (Geschäftslogik)"]
+    DATA["PersonalDbContext"]
+    CTRL --> SVC --> DATA
+  end
+  subgraph Tests["«component» Personalverwaltung.Tests (xUnit)"]
+    T["Unit- und Integrationstests"]
+  end
+  REST(("«interface»<br/>REST-API /api/..."))
+  DBI[("SQLite")]
+  AC -->|"benötigt"| REST
+  REST -->|"bereitgestellt von"| CTRL
+  DATA --> DBI
+  AC -.->|"nutzt"| DTO
+  CTRL -.->|"nutzt"| DTO
+  T -.->|"testet"| SVC
+  T -.->|"testet"| CTRL
