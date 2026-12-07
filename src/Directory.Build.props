@@ -1,0 +1,17 @@
+<!--
+  Gemeinsame Einstellungen für alle vier Projekte der Solution.
+  MSBuild liest diese Datei automatisch für jedes Projekt unterhalb von src/ ein,
+  deshalb stehen die Werte nur hier und nicht in jeder .csproj einzeln.
+-->
+<Project>
+  <PropertyGroup>
+    <!-- C# 14 ist die Standardversion von .NET 10; hier ausdrücklich festgehalten. -->
+    <LangVersion>14</LangVersion>
+    <!-- Nullable-Referenztypen: Der Compiler warnt, wenn null an falscher Stelle möglich ist. -->
+    <Nullable>enable</Nullable>
+    <!-- Häufige using-Anweisungen (System, System.Linq, ...) werden automatisch eingebunden. -->
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Jede Warnung bricht den Build ab: "baut ohne Warnungen" aus der Definition of Done. -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+</Project>
