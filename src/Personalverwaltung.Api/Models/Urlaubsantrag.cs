@@ -39,8 +39,12 @@ public class Urlaubsantrag
 
         // Jeden Tag des Zeitraums einzeln prüfen. Urlaubszeiträume sind kurz,
         // deshalb ist die einfache Schleife verständlicher als eine Formel.
-        for (var tag = Startdatum; tag <= Enddatum; tag = tag.AddDays(1))
+        // Gezählt wird über die Tagesnummer (DayNumber), weil AddDays nach dem
+        // letzten möglichen Datum (31-12-9999) einen Fehler werfen würde.
+        for (var nummer = Startdatum.DayNumber; nummer <= Enddatum.DayNumber; nummer++)
         {
+            var tag = DateOnly.FromDayNumber(nummer);
+
             if (tag.DayOfWeek != DayOfWeek.Saturday && tag.DayOfWeek != DayOfWeek.Sunday)
             {
                 anzahl++;

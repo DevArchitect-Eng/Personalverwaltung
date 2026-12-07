@@ -36,6 +36,13 @@ public class UrlaubsantragTests
     }
 
     [Fact]
+    public void BerechneWerktage_BisZumLetztenMoeglichenDatum_WirftKeinenFehler()
+    {
+        // 27.12.9999 ist ein Montag, 31.12.9999 (DateOnly.MaxValue) ein Freitag.
+        Assert.Equal(5, Werktage(new DateOnly(9999, 12, 27), DateOnly.MaxValue));
+    }
+
+    [Fact]
     public void BerechneWerktage_EndeVorStart_Liefert0()
     {
         Assert.Equal(0, Werktage(new DateOnly(2026, 12, 10), new DateOnly(2026, 12, 7)));
