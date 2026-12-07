@@ -17,7 +17,7 @@ Wenn sich beim Programmieren etwas ändert, Diagramm (.mmd + PNG) und Spezifikat
 ## Datenmodell
 - Abteilung(Id, Name unique max 100)
 - Mitarbeiter(Id, Vorname max 50, Nachname max 50, Email unique max 100, Position? max 100, Eintrittsdatum DateOnly, AbteilungId FK RESTRICT)
-- Urlaubsantrag(Id, MitarbeiterId FK CASCADE, Startdatum, Enddatum, Kommentar? max 250, Status, ErstelltAm)
+- Urlaubsantrag(Id, MitarbeiterId FK CASCADE, Startdatum, Enddatum, Kommentar? max 250, Status, ErstelltAm in UTC)
 - Datumswerte (`DateOnly`) werden in SQLite als Text im Format dd-MM-yyyy gespeichert (Value Converter in EF Core, Kapitel 6.2).
   Dieses Format lässt sich als Text nicht chronologisch sortieren oder vergleichen. Sortieren nach Datum und die
   Überschneidungsprüfung deshalb im Service nach dem Laden in C# machen, nicht in der SQL-Abfrage (kein `OrderBy`/`<=` auf Datumsspalten in LINQ-to-SQL).
