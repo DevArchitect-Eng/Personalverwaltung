@@ -113,6 +113,27 @@ public sealed class PersonalDbContextTests : IDisposable
     }
 
     [Fact]
+    public void ErstelltAm_OrtszeitWirdAlsUtcGespeichert()
+    {
+        var mitarbeiterId = LegeMitarbeiterAn();
+        var ortszeit = new DateTime(2026, 12, 7, 14, 30, 0, DateTimeKind.Local);
+        using (var db = NeuerKontext())
+        {
+            db.Urlaubsantraege.Add(new Urlaubsantrag
+            {
+                MitarbeiterId = mitarbeiterId,
+                Startdatum = new DateOnly(2026, 12, 7),
+                Enddatum = new DateOnly(2026, 12, 11),
+                ErstelltAm = ortszeit
+            });
+            db.SaveChanges();
+        }
+
+        using var neu = NeuerKontext();
+        Assert.Equal(ortszeit.ToUniversalTime(), neu.Urlaubsantraege.Single().ErstelltAm);
+    }
+
+    [Fact]
     public void Status_HatInDerDatenbankStandardwertBeantragt()
     {
         var mitarbeiterId = LegeMitarbeiterAn();

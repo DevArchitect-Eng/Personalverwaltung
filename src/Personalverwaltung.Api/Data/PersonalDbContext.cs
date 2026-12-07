@@ -33,9 +33,10 @@ public class PersonalDbContext(DbContextOptions<PersonalDbContext> options) : Db
     /// ErstelltAm wird in UTC gespeichert. SQLite kennt keine Zeitzonen und liefert beim Lesen
     /// DateTimeKind.Unspecified; der Converter kennzeichnet den Wert wieder als UTC,
     /// damit er im JSON mit "Z" erscheint (z. B. 2026-12-07T13:30:00Z).
+    /// Wird versehentlich eine Ortszeit (DateTime.Now) gesetzt, rechnet der Converter sie beim Speichern in UTC um.
     /// </summary>
     private static readonly ValueConverter<DateTime, DateTime> ZeitpunktAlsUtc = new(
-        zeitpunkt => zeitpunkt,
+        zeitpunkt => zeitpunkt.Kind == DateTimeKind.Local ? zeitpunkt.ToUniversalTime() : zeitpunkt,
         zeitpunkt => DateTime.SpecifyKind(zeitpunkt, DateTimeKind.Utc));
 
     /// <summary>Tabelle Abteilung.</summary>
