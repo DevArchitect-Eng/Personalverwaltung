@@ -1,0 +1,8 @@
+<Window x:Class="Personalverwaltung.Client.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Personalverwaltung" Height="450" Width="800">
+    <!-- Die drei Registerkarten (Mitarbeiter, Abteilungen, Urlaub) folgen in einem eigenen Ticket. -->
+    <Grid>
+    </Grid>
+</Window>

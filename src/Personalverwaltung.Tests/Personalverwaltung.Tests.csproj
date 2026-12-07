@@ -1,0 +1,27 @@
+<!-- xUnit-Tests: Unit-Tests der Services (Services/) und Integrationstests der API (Api/). -->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Getestet werden Services und Controller der API sowie die DTOs aus Shared. -->
+    <ProjectReference Include="..\Personalverwaltung.Api\Personalverwaltung.Api.csproj" />
+    <ProjectReference Include="..\Personalverwaltung.Shared\Personalverwaltung.Shared.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- [Fact] und Assert ohne eigene using-Zeile in jeder Testdatei. -->
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+</Project>

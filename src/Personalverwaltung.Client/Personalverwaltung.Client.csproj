@@ -1,0 +1,15 @@
+<!-- WPF-Anwendung (MVVM). WPF gibt es nur unter Windows, daher net10.0-windows. -->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Der Client tauscht mit der API dieselben DTOs aus. -->
+    <ProjectReference Include="..\Personalverwaltung.Shared\Personalverwaltung.Shared.csproj" />
+  </ItemGroup>
+
+</Project>

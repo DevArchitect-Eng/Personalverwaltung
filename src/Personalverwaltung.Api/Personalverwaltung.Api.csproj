@@ -1,0 +1,13 @@
+<!-- ASP.NET Core Web API mit Controllern, Services und EF Core (SQLite). -->
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Die API gibt DTOs aus Shared zurück. -->
+    <ProjectReference Include="..\Personalverwaltung.Shared\Personalverwaltung.Shared.csproj" />
+  </ItemGroup>
+
+</Project>

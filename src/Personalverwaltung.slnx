@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Personalverwaltung.Shared/Personalverwaltung.Shared.csproj" />
+  <Project Path="Personalverwaltung.Api/Personalverwaltung.Api.csproj" />
+  <Project Path="Personalverwaltung.Client/Personalverwaltung.Client.csproj" />
+  <Project Path="Personalverwaltung.Tests/Personalverwaltung.Tests.csproj" />
+</Solution>
