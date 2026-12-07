@@ -10,6 +10,10 @@ on:
   push:
     branches: [main]
 
+# Die Pipeline liest nur den Code; das automatische GITHUB_TOKEN bekommt keine Schreibrechte.
+permissions:
+  contents: read
+
 jobs:
   build-and-test:
     # Der WPF-Client lässt sich nur unter Windows bauen.
