@@ -5,7 +5,7 @@ WPF-Client (MVVM) · ASP.NET Core Web API · SQLite / Entity Framework Core · .
 
 ## Ordner
 - `Dokumentation/` – Programmspezifikation (Word, später PDF) und Diagramme (Mermaid-Quellen + PNG)
-- `src/` – Visual-Studio-Solution (folgt ab Sprint 1)
+- `src/` – Visual-Studio-Solution `Personalverwaltung.slnx` mit den Projekten Shared, Api, Client (WPF) und Tests (xUnit)
 
 ## Planung
 - [Sprint-Board (GitHub Projects)](https://github.com/users/DevArchitect-Eng/projects/4) – Taskboard mit den Tickets aller Sprints
