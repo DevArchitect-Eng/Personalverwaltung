@@ -6,7 +6,7 @@ Wenn sich beim Programmieren etwas ändert, Diagramm (.mmd + PNG) und Spezifikat
 
 ## Technik
 - .NET 10 (LTS), C# 14, Visual Studio 2026, Windows
-- Solution `src/Personalverwaltung.sln` mit 4 Projekten:
+- Solution `src/Personalverwaltung.slnx` (neues Standardformat von .NET 10 / Visual Studio 2026) mit 4 Projekten:
   - `Personalverwaltung.Shared` – DTOs + Enum `UrlaubsStatus` (Beantragt=0, Genehmigt=1, Abgelehnt=2)
   - `Personalverwaltung.Api` – ASP.NET Core Web API (Controller), Services mit Interfaces, EF Core 10 + SQLite (`personal.db`), Migrationen, Seed (3 Abteilungen, 10 Mitarbeiter), OpenAPI + Swagger UI
   - `Personalverwaltung.Client` – WPF, MVVM ohne Fremd-Framework (eigene `ViewModelBase`, `RelayCommand`), `IApiClient`/`ApiClient` mit HttpClient, Basis-URL aus appsettings.json
@@ -18,6 +18,9 @@ Wenn sich beim Programmieren etwas ändert, Diagramm (.mmd + PNG) und Spezifikat
 - Abteilung(Id, Name unique max 100)
 - Mitarbeiter(Id, Vorname max 50, Nachname max 50, Email unique max 100, Position? max 100, Eintrittsdatum DateOnly, AbteilungId FK RESTRICT)
 - Urlaubsantrag(Id, MitarbeiterId FK CASCADE, Startdatum, Enddatum, Kommentar? max 250, Status, ErstelltAm)
+- Datumswerte (`DateOnly`) werden in SQLite als Text im Format dd-MM-yyyy gespeichert (Value Converter in EF Core, Kapitel 6.2).
+  Dieses Format lässt sich als Text nicht chronologisch sortieren oder vergleichen. Sortieren nach Datum und die
+  Überschneidungsprüfung deshalb im Service nach dem Laden in C# machen, nicht in der SQL-Abfrage (kein `OrderBy`/`<=` auf Datumsspalten in LINQ-to-SQL).
 
 ## Geschäftsregeln (HTTP-Codes)
 - Doppelte E-Mail / doppelter Abteilungsname → 409
@@ -26,21 +29,23 @@ Wenn sich beim Programmieren etwas ändert, Diagramm (.mmd + PNG) und Spezifikat
 - Überschneidung mit beantragtem/genehmigtem Antrag desselben Mitarbeiters → 409
 - Ändern (Zeitraum, Kommentar), Genehmigen und Ablehnen nur im Status Beantragt, sonst 409; beim Ändern zählt der Antrag selbst bei der Überschneidung nicht mit
 - Werktage = Mo–Fr zwischen Start und Ende inkl., ohne Feiertage
+- Urlaubsantrag löschen ist in jedem Status erlaubt (204/404, Sicherheitsabfrage im Client)
 - Fehler als ProblemDetails
-- Datumsformat in JSON und Oberfläche: dd-MM-yyyy (eigener JsonConverter für DateOnly in API und Client)
+- Datumsformat in Datenbank, JSON und Oberfläche: dd-MM-yyyy (eigener JsonConverter für DateOnly in API und Client)
 
 ## Endpunkte
 Siehe Kapitel 8 der Spezifikation: `/api/abteilungen`, `/api/mitarbeiter?suche=&abteilungId=`,
-`/api/urlaubsantraege?mitarbeiterId=&status=`, `PUT /api/urlaubsantraege/{id}` (ändern),
-`PUT /api/urlaubsantraege/{id}/genehmigen|ablehnen`.
+`/api/urlaubsantraege?mitarbeiterId=&status=`, `GET /api/urlaubsantraege/{id}`, `PUT /api/urlaubsantraege/{id}` (ändern),
+`PUT /api/urlaubsantraege/{id}/genehmigen|ablehnen`, `DELETE /api/urlaubsantraege/{id}`.
 
 ## Tests
-Testfälle TF-01 bis TF-16 sowie TF-19 und TF-20 aus Kapitel 11.2 als automatisierte xUnit-Tests umsetzen
+Testfälle TF-01 bis TF-16 sowie TF-19 bis TF-21 aus Kapitel 11.2 als automatisierte xUnit-Tests umsetzen
 (Testnamen mit TF-Nummer beginnen, z. B. `TF04_DoppelteEmail_Liefert409`). TF-17/18 sind manuell.
+Unit- **und** Integrationstests entstehen in Sprint 1 zusammen mit der API und laufen bei jedem Pull Request in der Pipeline.
 
 ## Vorgehen
-Laut Doku: Sprint 1 (16.–20.11.): API komplett · Sprint 2 (23.–27.11.): WPF für Mitarbeiter/Abteilungen ·
-Sprint 3 (30.11.–04.12.): WPF Urlaub, Tests, README. (Die Sprint-Daten sind nur für die Dokumentation;
+Laut Doku: Sprint 1 (16.–20.11.): API komplett inkl. Unit- und Integrationstests und Pipeline · Sprint 2 (23.–27.11.): WPF für Mitarbeiter/Abteilungen ·
+Sprint 3 (30.11.–04.12.): WPF Urlaub, manuelle Tests/Testprotokoll, README. (Die Sprint-Daten sind nur für die Dokumentation;
 tatsächliche Abgabe ist am 16.12.2026.)
 Der Schüler muss den Code erklären können: verständlich kommentieren, keine unnötigen Abstraktionen.
 

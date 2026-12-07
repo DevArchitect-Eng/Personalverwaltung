@@ -21,22 +21,29 @@ classDiagram
     +MitarbeiterDto? Ausgewaehlt
     +string Suchtext
     +AbteilungDto? FilterAbteilung
+    +ObservableCollection~AbteilungDto~ Abteilungen
     +ICommand LadenCommand
     +ICommand NeuCommand
     +ICommand SpeichernCommand
+    +ICommand AbbrechenCommand
     +ICommand LoeschenCommand
   }
   class AbteilungenViewModel {
     +ObservableCollection~AbteilungDto~ Abteilungen
     +AbteilungDto? Ausgewaehlt
+    +ICommand NeuCommand
     +ICommand SpeichernCommand
+    +ICommand AbbrechenCommand
     +ICommand LoeschenCommand
   }
   class UrlaubViewModel {
     +ObservableCollection~UrlaubsantragDto~ Antraege
     +UrlaubsantragDto? Ausgewaehlt
-    +ICommand BeantragenCommand
-    +ICommand AendernCommand
+    +UrlaubsStatus? FilterStatus
+    +ObservableCollection~MitarbeiterDto~ Mitarbeiter
+    +ICommand NeuCommand
+    +ICommand SpeichernCommand
+    +ICommand AbbrechenCommand
     +ICommand LoeschenCommand
     +ICommand GenehmigenCommand
     +ICommand AblehnenCommand
