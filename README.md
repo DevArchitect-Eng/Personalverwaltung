@@ -11,6 +11,12 @@ WPF-Client (MVVM) · ASP.NET Core Web API · SQLite / Entity Framework Core · .
 - [Sprint-Board (GitHub Projects)](https://github.com/users/DevArchitect-Eng/projects/4) – Taskboard mit den Tickets aller Sprints
 - [Tickets und Meilensteine](https://github.com/DevArchitect-Eng/Personalverwaltung/milestones) – Sprint 1 bis 3 und Abschluss
 
+## Arbeitsweise
+- Jedes Ticket wird in einem eigenen Branch umgesetzt: `<issue-nr>-<kurzbeschreibung>`, z. B. `17-api-integration-tests`.
+- Fertige Arbeit kommt per Pull Request nach `main`; im PR-Text steht `Closes #<nr>`, damit das Ticket beim Merge geschlossen wird.
+- Bei jedem Pull Request baut die Pipeline (GitHub Actions, `.github/workflows/ci.yml`) die Solution ohne Warnungen und führt alle Tests aus. Die Testergebnisse hängen als Artefakt `testergebnisse` am Lauf.
+- Gemergt wird nur bei grüner Pipeline; eine Branch-Schutzregel auf `main` erzwingt das (kein direkter Push auf `main`).
+
 ## Voraussetzungen
 - Windows 10/11
 - Visual Studio 2026 mit den Workloads „ASP.NET und Webentwicklung“ und „.NET-Desktopentwicklung“
