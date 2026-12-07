@@ -18,6 +18,13 @@ public class DateOnlyJsonConverter : JsonConverter<DateOnly>
 
     public override DateOnly Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
+        // Ein Datum muss als Text kommen. Bei einer Zahl oder einem Objekt würde GetString()
+        // eine InvalidOperationException werfen, die ASP.NET Core als 500 statt 400 meldet.
+        if (reader.TokenType != JsonTokenType.String)
+        {
+            throw new JsonException($"Ungültiges Datum. Erwartet wird ein Text im Format {Format}, z. B. 21-12-2026.");
+        }
+
         var text = reader.GetString();
 
         // TryParseExact akzeptiert nur genau dieses Format. "2026-12-21" oder "31-02-2026"

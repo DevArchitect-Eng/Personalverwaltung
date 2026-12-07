@@ -36,6 +36,8 @@ public class DateOnlyJsonConverterTests
     [InlineData("\"31-02-2026\"")]   // Datum existiert nicht
     [InlineData("\"21.12.2026\"")]   // falsches Trennzeichen
     [InlineData("\"\"")]             // leerer Text
+    [InlineData("20261221")]         // Zahl statt Text
+    [InlineData("{}")]               // Objekt statt Text
     public void Lesen_FalschesFormat_WirftJsonException(string json)
     {
         Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<DateOnly>(json, Optionen));
