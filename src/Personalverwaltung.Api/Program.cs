@@ -1,10 +1,19 @@
 // Einstiegspunkt der Web-API.
-// Datenbank, Services und OpenAPI/Swagger kommen in den folgenden Tickets dazu.
+// Services und OpenAPI/Swagger kommen in den folgenden Tickets dazu.
+
+using Microsoft.EntityFrameworkCore;
+using Personalverwaltung.Api.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Controller-basierte API (kein Minimal-API): Endpunkte liegen in Controllers/.
 builder.Services.AddControllers();
+
+// Datenbankkontext mit SQLite. Der Connection-String steht in appsettings.json
+// unter ConnectionStrings:PersonalDb ("Data Source=personal.db").
+var connectionString = builder.Configuration.GetConnectionString("PersonalDb")
+    ?? throw new InvalidOperationException("Connection-String 'PersonalDb' fehlt in appsettings.json.");
+builder.Services.AddDbContext<PersonalDbContext>(options => options.UseSqlite(connectionString));
 
 var app = builder.Build();
 
