@@ -10,4 +10,9 @@
     <ProjectReference Include="..\Personalverwaltung.Shared\Personalverwaltung.Shared.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- EF Core 10 mit SQLite-Provider: Datenbankdatei personal.db (Kapitel 6). -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.15" />
+  </ItemGroup>
+
 </Project>

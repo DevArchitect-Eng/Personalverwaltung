@@ -22,7 +22,7 @@ public class UrlaubsantragDto
 
     public UrlaubsStatus Status { get; set; }
 
-    /// <summary>Zeitpunkt der Erfassung; im JSON im ISO-Format (z. B. 2026-12-07T14:30:00).</summary>
+    /// <summary>Zeitpunkt der Erfassung in UTC; im JSON im ISO-Format (z. B. 2026-12-07T13:30:00Z). Der Client rechnet für die Anzeige in Ortszeit um.</summary>
     public DateTime ErstelltAm { get; set; }
 
     /// <summary>Anzahl der Tage Mo–Fr zwischen Start- und Enddatum (inklusive), von der API berechnet.</summary>
