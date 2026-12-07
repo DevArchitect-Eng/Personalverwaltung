@@ -27,4 +27,13 @@ public class UrlaubsStatusTests
         Assert.Equal("\"Genehmigt\"", json);
         Assert.Equal(UrlaubsStatus.Abgelehnt, JsonSerializer.Deserialize<UrlaubsStatus>("\"Abgelehnt\""));
     }
+
+    [Theory]
+    [InlineData("1")]            // gültige Zahl, aber Zahlen sind nicht erlaubt
+    [InlineData("7")]            // Status, den es nicht gibt
+    [InlineData("\"Storniert\"")] // unbekannter Text
+    public void Json_ZahlOderUnbekannterText_WirftJsonException(string json)
+    {
+        Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<UrlaubsStatus>(json));
+    }
 }

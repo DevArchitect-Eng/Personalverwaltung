@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Personalverwaltung.Shared.Json;
 
 namespace Personalverwaltung.Shared.Enums;
 
@@ -11,8 +12,9 @@ namespace Personalverwaltung.Shared.Enums;
 /// Im JSON erscheint der Status als Text (z. B. "Beantragt") statt als Zahl,
 /// damit die Antworten in Swagger lesbar sind (Kapitel 8.1).
 /// Das Attribut gilt überall, wo das Enum serialisiert wird, also in API und Client.
+/// Zahlen werden beim Lesen abgelehnt (siehe UrlaubsStatusJsonConverter).
 /// </remarks>
-[JsonConverter(typeof(JsonStringEnumConverter<UrlaubsStatus>))]
+[JsonConverter(typeof(UrlaubsStatusJsonConverter))]
 public enum UrlaubsStatus
 {
     /// <summary>Neu erfasst; nur in diesem Status darf der Antrag geändert, genehmigt oder abgelehnt werden.</summary>
