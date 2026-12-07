@@ -85,6 +85,25 @@ public class DtoValidierungTests
     }
 
     [Fact]
+    public void Mitarbeiter_LeereEmail_NenntNurPflichtfeld()
+    {
+        var dto = GueltigerMitarbeiter();
+        dto.Email = "";
+
+        // Nur eine Meldung, nicht zusätzlich "kein gültiges Format".
+        Assert.Equal(["Die E-Mail ist ein Pflichtfeld."], Validiere(dto));
+    }
+
+    [Fact]
+    public void LeereOptionaleTexte_WerdenZuNull()
+    {
+        Assert.Null(new MitarbeiterSpeichernDto { Position = "  " }.Position);
+        Assert.Null(new UrlaubsantragErstellenDto { Kommentar = "" }.Kommentar);
+        Assert.Null(new UrlaubsantragAendernDto { Kommentar = " " }.Kommentar);
+        Assert.Equal("Teamleitung", new MitarbeiterSpeichernDto { Position = "Teamleitung" }.Position);
+    }
+
+    [Fact]
     public void Abteilung_NameFehltOderZuLang_NenntFeld()
     {
         Assert.Contains("Der Name ist ein Pflichtfeld.", Validiere(new AbteilungSpeichernDto { Name = "" }));

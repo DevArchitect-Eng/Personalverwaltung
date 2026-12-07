@@ -14,6 +14,12 @@ public class UrlaubsantragAendernDto
     [Required(ErrorMessage = "Das Enddatum ist ein Pflichtfeld.")]
     public DateOnly? Enddatum { get; set; }
 
+    // Ein leerer Text (z. B. geleertes Textfeld im Client) wird zu null,
+    // damit in der Datenbank einheitlich NULL steht statt mal NULL und mal "".
     [MaxLength(250, ErrorMessage = "Der Kommentar darf höchstens 250 Zeichen lang sein.")]
-    public string? Kommentar { get; set; }
+    public string? Kommentar
+    {
+        get;
+        set => field = string.IsNullOrWhiteSpace(value) ? null : value;
+    }
 }

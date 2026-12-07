@@ -16,13 +16,22 @@ public class MitarbeiterSpeichernDto
     [MaxLength(50, ErrorMessage = "Der Nachname darf höchstens 50 Zeichen lang sein.")]
     public string Nachname { get; set; } = string.Empty;
 
+    // RegularExpression statt [EmailAddress]: Ein leerer Text gilt hier als gültig, sodass bei
+    // fehlender E-Mail nur die Pflichtfeld-Meldung erscheint und nicht zusätzlich "kein gültiges Format".
+    // Muster: Text ohne Leerzeichen, genau ein @, danach eine Domain mit Punkt.
     [Required(ErrorMessage = "Die E-Mail ist ein Pflichtfeld.")]
     [MaxLength(100, ErrorMessage = "Die E-Mail darf höchstens 100 Zeichen lang sein.")]
-    [EmailAddress(ErrorMessage = "Die E-Mail hat kein gültiges Format.")]
+    [RegularExpression(@"^[^@\s]+@[^@\s]+\.[^@\s]+$", ErrorMessage = "Die E-Mail hat kein gültiges Format.")]
     public string Email { get; set; } = string.Empty;
 
+    // Ein leerer Text (z. B. geleertes Textfeld im Client) wird zu null,
+    // damit in der Datenbank einheitlich NULL steht statt mal NULL und mal "".
     [MaxLength(100, ErrorMessage = "Die Position darf höchstens 100 Zeichen lang sein.")]
-    public string? Position { get; set; }
+    public string? Position
+    {
+        get;
+        set => field = string.IsNullOrWhiteSpace(value) ? null : value;
+    }
 
     // Nullable, damit [Required] ein fehlendes Datum erkennt.
     // Ein nicht-nullbares DateOnly hätte sonst still den Wert 01-01-0001.
