@@ -120,9 +120,11 @@ Closes #<nummer>
 `.github/workflows/ci.yml` (GitHub Actions, `windows-latest`, .NET 10): restore, build ohne
 Warnungen, `dotnet test`. Läuft bei jedem Pull Request.
 
-Hinweis: Branch-Protection ist bei einem privaten Repository im kostenlosen GitHub-Plan nicht
-verfügbar — technisch erzwingt also nichts einen grünen Lauf. Umso strikter gilt: nicht
-mergen, solange die CI nicht grün ist.
+Branch-Schutzregel auf `main` (seit #23, Repository ist öffentlich): Pull Request erforderlich
+(0 Approvals), Check `build-and-test` muss grün sein, Branch muss aktuell sein; gilt auch für
+Administratoren, kein Force-Push, kein Löschen. Ein roter oder fehlender Check blockiert den
+Merge also technisch. Ist ein PR-Branch hinter `main`, vor dem Merge `main` einarbeiten und
+die CI erneut laufen lassen.
 
 Bei roter CI gezielt im selben Branch reparieren, **maximal 3 Versuche**. Danach anhalten,
 den PR offen lassen und klar als blockiert melden — keine Endlosschleife.

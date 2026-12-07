@@ -1,0 +1,35 @@
+# CI-Pipeline (TS-04): baut bei jedem Pull Request auf main die Solution und führt alle Tests aus.
+# Gemergt wird nur, wenn dieser Lauf grün ist (Branch-Schutzregel auf main, Check "build-and-test").
+# Nur für die Entwicklung; der Ordner .github gehört nicht ins Abgabe-ZIP.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  # Auch nach dem Merge auf main laufen lassen, damit main selbst nachweislich grün ist.
+  push:
+    branches: [main]
+
+# Die Pipeline liest nur den Code; das automatische GITHUB_TOKEN bekommt keine Schreibrechte.
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    # Der WPF-Client lässt sich nur unter Windows bauen.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet restore src/Personalverwaltung.slnx
+      # TreatWarningsAsErrors aus src/Directory.Build.props: jede Warnung lässt den Build scheitern.
+      - run: dotnet build src/Personalverwaltung.slnx --no-restore --configuration Release
+      - run: dotnet test src/Personalverwaltung.slnx --no-build --configuration Release --logger trx --results-directory TestResults
+      # Testergebnisse (.trx) auch bei roten Tests als Artefakt am Lauf ablegen.
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: testergebnisse
+          path: TestResults
