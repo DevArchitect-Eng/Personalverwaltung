@@ -44,6 +44,15 @@ Sprint 3 (30.11.–04.12.): WPF Urlaub, Tests, README. (Die Sprint-Daten sind nu
 tatsächliche Abgabe ist am 16.12.2026.)
 Der Schüler muss den Code erklären können: verständlich kommentieren, keine unnötigen Abstraktionen.
 
+## Workflow: Branch, Pull Request, Pipeline
+- Jedes Ticket wird in einem eigenen Branch umgesetzt, Name `<issue-nr>-<kurzbeschreibung>` (z. B. `17-api-integration-tests`).
+- Kein direkter Push auf `main`. Fertige Arbeit kommt per Pull Request nach `main`; im PR-Text `Closes #<nr>`, damit das Ticket beim Merge schließt.
+- Bei jedem Pull Request läuft die Pipeline `.github/workflows/ci.yml` (GitHub Actions, `windows-latest`, .NET 10): restore, build ohne Warnungen, `dotnet test`.
+- Gemergt wird nur bei grüner Pipeline. Abgesichert durch eine Branch-Schutzregel auf `main` (Pull Request und erfolgreicher Status-Check erforderlich).
+- Schlägt die Pipeline fehl, wird im selben Branch nachgebessert, nicht in `main`.
+- Die Pipeline (`.github/`) ist nur für die Entwicklung und gehört nicht ins Abgabe-ZIP (ebenso wenig `CLAUDE.md`, `.claude/` und `.gitignore`).
+- Tickets werden mit dem Skill `/do-ticket <nr>` umgesetzt (`.claude/skills/do-ticket/`): Branch, Umsetzung, Tests, Review, PR, Pipeline. Gemergt wird nur vom Nutzer.
+
 ## Tickets (GitHub Issues)
 Aufbau wie im Projekt PeakHabit. Gilt für jedes neue Issue, auch für Folge-Tickets.
 
