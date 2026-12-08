@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using Personalverwaltung.Api.Data;
 using Personalverwaltung.Api.Models;
@@ -10,6 +11,10 @@ namespace Personalverwaltung.Api.Services;
 /// </summary>
 public class AbteilungService(PersonalDbContext db) : IAbteilungService
 {
+    /// <summary>Vergleicht Namen nach deutschen Regeln, ohne Groß-/Kleinschreibung.</summary>
+    private static readonly StringComparer DeutscherVergleich =
+        StringComparer.Create(CultureInfo.GetCultureInfo("de-DE"), ignoreCase: true);
+
     public async Task<List<AbteilungDto>> GetAllAsync()
     {
         // Die Mitarbeiter werden von der Datenbank gezählt (COUNT), nicht einzeln geladen.
@@ -19,7 +24,8 @@ public class AbteilungService(PersonalDbContext db) : IAbteilungService
             .ToListAsync();
 
         // Sortiert wird in C#: SQLite würde "Zentrale" vor "buchhaltung" einsortieren (Groß-/Kleinschreibung).
-        return abteilungen.OrderBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+        // Feste deutsche Sortierregeln, damit die Reihenfolge (z. B. bei Umlauten) nicht vom Server-PC abhängt.
+        return abteilungen.OrderBy(a => a.Name, DeutscherVergleich).ToList();
     }
 
     public async Task<AbteilungDto?> GetByIdAsync(int id)
