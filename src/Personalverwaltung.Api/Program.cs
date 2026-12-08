@@ -17,6 +17,16 @@ builder.Services.AddDbContext<PersonalDbContext>(options => options.UseSqlite(co
 
 var app = builder.Build();
 
+// Datenbank beim Start anlegen bzw. auf den neuesten Stand bringen (TS-01):
+// Migrate() spielt alle noch fehlenden Migrationen aus Data/Migrations ein, inklusive der
+// Testdaten. Fehlt personal.db (z. B. nach dem Löschen), wird sie dabei neu erzeugt.
+// Der DbContext ist "scoped" (einer pro Anfrage), deshalb hier ein eigener Scope.
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<PersonalDbContext>();
+    db.Database.Migrate();
+}
+
 app.UseHttpsRedirection();
 
 // Verbindet die Routen der Controller (z. B. /api/abteilungen) mit der Anwendung.
