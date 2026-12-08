@@ -1,0 +1,108 @@
+using Microsoft.EntityFrameworkCore;
+using Personalverwaltung.Api.Data;
+using Personalverwaltung.Api.Models;
+using Personalverwaltung.Shared.Dtos;
+
+namespace Personalverwaltung.Api.Services;
+
+/// <summary>
+/// Setzt die Abteilungs-Funktionen um. Greift direkt auf den DbContext zu (kein Repository-Pattern).
+/// </summary>
+public class AbteilungService(PersonalDbContext db) : IAbteilungService
+{
+    public async Task<List<AbteilungDto>> GetAllAsync()
+    {
+        // Die Mitarbeiter werden von der Datenbank gezählt (COUNT), nicht einzeln geladen.
+        var abteilungen = await db.Abteilungen
+            .AsNoTracking()
+            .Select(a => new AbteilungDto { Id = a.Id, Name = a.Name, AnzahlMitarbeiter = a.Mitarbeiter.Count })
+            .ToListAsync();
+
+        // Sortiert wird in C#: SQLite würde "Zentrale" vor "buchhaltung" einsortieren (Groß-/Kleinschreibung).
+        return abteilungen.OrderBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+    }
+
+    public async Task<AbteilungDto?> GetByIdAsync(int id)
+    {
+        return await db.Abteilungen
+            .AsNoTracking()
+            .Where(a => a.Id == id)
+            .Select(a => new AbteilungDto { Id = a.Id, Name = a.Name, AnzahlMitarbeiter = a.Mitarbeiter.Count })
+            .FirstOrDefaultAsync();
+    }
+
+    public async Task<AbteilungDto> CreateAsync(AbteilungSpeichernDto dto)
+    {
+        var name = dto.Name.Trim();
+        await PruefeNameFreiAsync(name, eigeneId: null);
+
+        var abteilung = new Abteilung { Name = name };
+        db.Abteilungen.Add(abteilung);
+        await db.SaveChangesAsync();
+
+        // Eine neue Abteilung hat noch keine Mitarbeiter.
+        return new AbteilungDto { Id = abteilung.Id, Name = abteilung.Name, AnzahlMitarbeiter = 0 };
+    }
+
+    public async Task<bool> UpdateAsync(int id, AbteilungSpeichernDto dto)
+    {
+        var abteilung = await db.Abteilungen.FindAsync(id);
+        if (abteilung is null)
+        {
+            return false;
+        }
+
+        var name = dto.Name.Trim();
+        // Die Abteilung selbst zählt nicht mit: nur die Schreibweise ändern ("vertrieb" -> "Vertrieb") ist erlaubt.
+        await PruefeNameFreiAsync(name, eigeneId: id);
+
+        abteilung.Name = name;
+        await db.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<bool> DeleteAsync(int id)
+    {
+        var abteilung = await db.Abteilungen.FindAsync(id);
+        if (abteilung is null)
+        {
+            return false;
+        }
+
+        // R2: Mit Mitarbeitern darf die Abteilung nicht gelöscht werden. Die Datenbank würde das mit
+        // ON DELETE RESTRICT auch verhindern, hier kommt aber eine verständliche Meldung heraus.
+        var anzahl = await db.Mitarbeiter.CountAsync(m => m.AbteilungId == id);
+        if (anzahl > 0)
+        {
+            var meldung = anzahl == 1
+                ? $"Die Abteilung '{abteilung.Name}' kann nicht gelöscht werden: Es ist noch 1 Mitarbeiter zugeordnet."
+                : $"Die Abteilung '{abteilung.Name}' kann nicht gelöscht werden: Es sind noch {anzahl} Mitarbeiter zugeordnet.";
+            throw new KonfliktException(meldung);
+        }
+
+        db.Abteilungen.Remove(abteilung);
+        await db.SaveChangesAsync();
+        return true;
+    }
+
+    /// <summary>
+    /// R1: Wirft KonfliktException, wenn schon eine andere Abteilung so heißt.
+    /// Der Vergleich ignoriert Groß-/Kleinschreibung. Das geht nicht über den Unique-Index
+    /// (der unterscheidet sie in SQLite), deshalb werden die Namen geladen und in C# verglichen.
+    /// Es gibt nur wenige Abteilungen, das ist schnell genug.
+    /// </summary>
+    private async Task PruefeNameFreiAsync(string name, int? eigeneId)
+    {
+        var vorhandene = await db.Abteilungen
+            .AsNoTracking()
+            .Select(a => new { a.Id, a.Name })
+            .ToListAsync();
+
+        var vergeben = vorhandene.Any(a =>
+            a.Id != eigeneId && string.Equals(a.Name, name, StringComparison.OrdinalIgnoreCase));
+        if (vergeben)
+        {
+            throw new KonfliktException($"Eine Abteilung mit dem Namen '{name}' gibt es bereits.");
+        }
+    }
+}
