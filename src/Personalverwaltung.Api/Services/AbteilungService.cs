@@ -38,7 +38,7 @@ public class AbteilungService(PersonalDbContext db) : IAbteilungService
 
         var abteilung = new Abteilung { Name = name };
         db.Abteilungen.Add(abteilung);
-        await db.SaveChangesAsync();
+        await SpeichernAsync($"Eine Abteilung mit dem Namen '{name}' gibt es bereits.");
 
         // Eine neue Abteilung hat noch keine Mitarbeiter.
         return new AbteilungDto { Id = abteilung.Id, Name = abteilung.Name, AnzahlMitarbeiter = 0 };
@@ -57,7 +57,7 @@ public class AbteilungService(PersonalDbContext db) : IAbteilungService
         await PruefeNameFreiAsync(name, eigeneId: id);
 
         abteilung.Name = name;
-        await db.SaveChangesAsync();
+        await SpeichernAsync($"Eine Abteilung mit dem Namen '{name}' gibt es bereits.");
         return true;
     }
 
@@ -81,7 +81,7 @@ public class AbteilungService(PersonalDbContext db) : IAbteilungService
         }
 
         db.Abteilungen.Remove(abteilung);
-        await db.SaveChangesAsync();
+        await SpeichernAsync($"Die Abteilung '{abteilung.Name}' kann nicht gelöscht werden: Es sind noch Mitarbeiter zugeordnet.");
         return true;
     }
 
@@ -103,6 +103,23 @@ public class AbteilungService(PersonalDbContext db) : IAbteilungService
         if (vergeben)
         {
             throw new KonfliktException($"Eine Abteilung mit dem Namen '{name}' gibt es bereits.");
+        }
+    }
+
+    /// <summary>
+    /// Speichert die Änderungen. Greifen zwei Anfragen gleichzeitig zu, kann die Prüfung oben
+    /// durchrutschen; dann lehnt die Datenbank selbst ab (Unique-Index bzw. ON DELETE RESTRICT).
+    /// Diesen Fehler setzen wir in eine KonfliktException um, damit der Client 409 statt 500 bekommt.
+    /// </summary>
+    private async Task SpeichernAsync(string meldungBeiKonflikt)
+    {
+        try
+        {
+            await db.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            throw new KonfliktException(meldungBeiKonflikt);
         }
     }
 }
