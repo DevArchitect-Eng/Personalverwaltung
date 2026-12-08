@@ -3,6 +3,7 @@
 
 using Microsoft.EntityFrameworkCore;
 using Personalverwaltung.Api.Data;
+using Personalverwaltung.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,6 +15,9 @@ builder.Services.AddControllers();
 var connectionString = builder.Configuration.GetConnectionString("PersonalDb")
     ?? throw new InvalidOperationException("Connection-String 'PersonalDb' fehlt in appsettings.json.");
 builder.Services.AddDbContext<PersonalDbContext>(options => options.UseSqlite(connectionString));
+
+// Services: pro Anfrage eine Instanz (wie der DbContext). Die Controller bekommen sie per Konstruktor.
+builder.Services.AddScoped<IAbteilungService, AbteilungService>();
 
 var app = builder.Build();
 

@@ -63,6 +63,10 @@ classDiagram
     +AblehnenAsync(id) bool
     +DeleteAsync(id) bool
   }
+  class KonfliktException {
+    <<exception>>
+    +string Message
+  }
   class MitarbeiterController
   class AbteilungenController
   class UrlaubsantraegeController
@@ -78,3 +82,6 @@ classDiagram
   MitarbeiterService --> PersonalDbContext
   AbteilungService --> PersonalDbContext
   UrlaubsantragService --> PersonalDbContext
+  MitarbeiterService ..> KonfliktException : wirft
+  AbteilungService ..> KonfliktException : wirft
+  UrlaubsantragService ..> KonfliktException : wirft
