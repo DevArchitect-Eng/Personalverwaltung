@@ -224,8 +224,11 @@ public sealed class MitarbeiterServiceTests : IDisposable
 
         var liste = await service.GetAllAsync(suche: null, abteilungId: null);
 
+        var deutsch = StringComparer.Create(new System.Globalization.CultureInfo("de-DE"), true);
+        var erwartet = liste.OrderBy(m => m.Nachname, deutsch).ThenBy(m => m.Vorname, deutsch).Select(m => m.Id);
+        Assert.Equal(erwartet, liste.Select(m => m.Id));
+
         var namen = liste.Select(m => $"{m.Nachname} {m.Vorname}").ToList();
-        Assert.Equal(namen.OrderBy(n => n, StringComparer.Create(new System.Globalization.CultureInfo("de-DE"), true)), namen);
         Assert.True(namen.IndexOf("Schmidt Aaron") < namen.IndexOf("Schmidt Anna"));
     }
 }
