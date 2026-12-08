@@ -18,6 +18,7 @@ builder.Services.AddDbContext<PersonalDbContext>(options => options.UseSqlite(co
 
 // Services: pro Anfrage eine Instanz (wie der DbContext). Die Controller bekommen sie per Konstruktor.
 builder.Services.AddScoped<IAbteilungService, AbteilungService>();
+builder.Services.AddScoped<IMitarbeiterService, MitarbeiterService>();
 
 var app = builder.Build();
 
