@@ -67,6 +67,11 @@ classDiagram
     <<exception>>
     +string Message
   }
+  class EingabeFehlerException {
+    <<exception>>
+    +string Feld
+    +string Message
+  }
   class MitarbeiterController
   class AbteilungenController
   class UrlaubsantraegeController
@@ -83,5 +88,6 @@ classDiagram
   AbteilungService --> PersonalDbContext
   UrlaubsantragService --> PersonalDbContext
   MitarbeiterService ..> KonfliktException : wirft
+  MitarbeiterService ..> EingabeFehlerException : wirft
   AbteilungService ..> KonfliktException : wirft
   UrlaubsantragService ..> KonfliktException : wirft
