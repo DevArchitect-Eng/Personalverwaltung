@@ -13,6 +13,12 @@
   <ItemGroup>
     <!-- EF Core 10 mit SQLite-Provider: Datenbankdatei personal.db (Kapitel 6). -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.15" />
+    <!-- Nur für die Entwicklung: Damit erzeugt "dotnet ef migrations add" die Migrationen.
+         PrivateAssets=all: Das Paket wird nicht an andere Projekte weitergegeben. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
   </ItemGroup>
 
 </Project>

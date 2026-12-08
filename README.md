@@ -24,3 +24,9 @@ WPF-Client (MVVM) · ASP.NET Core Web API · SQLite / Entity Framework Core · .
 
 ## Starten
 _Wird nach Sprint 2 ergänzt (zuerst API starten, dann Client)._
+
+## Datenbank
+- Die API legt die SQLite-Datenbank `personal.db` beim Start selbst an (im Projektordner `src/Personalverwaltung.Api`) und spielt dabei alle Migrationen aus `Data/Migrations` ein.
+- Eine neue Datenbank enthält Testdaten: 3 Abteilungen (Vertrieb, Personal, IT) und 10 Mitarbeiter.
+- **Datenbank zurücksetzen:** API beenden, `personal.db` löschen, API neu starten. Danach sind wieder genau die Testdaten vorhanden.
+- `personal.db` ist nicht eingecheckt (`.gitignore`), die Migrationen schon.

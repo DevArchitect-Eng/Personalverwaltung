@@ -49,7 +49,8 @@ public class PersonalDbContext(DbContextOptions<PersonalDbContext> options) : Db
     public DbSet<Urlaubsantrag> Urlaubsantraege => Set<Urlaubsantrag>();
 
     /// <summary>
-    /// Legt Tabellennamen, Spalten, Indizes und Beziehungen fest (Kapitel 6.2 und 6.3).
+    /// Legt Tabellennamen, Spalten, Indizes und Beziehungen fest (Kapitel 6.2 und 6.3)
+    /// und trägt die Testdaten aus SeedDaten ein.
     /// </summary>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -63,6 +64,9 @@ public class PersonalDbContext(DbContextOptions<PersonalDbContext> options) : Db
 
             // R1: Abteilungsnamen sind eindeutig.
             abteilung.HasIndex(a => a.Name).IsUnique();
+
+            // Testdaten: 3 Abteilungen (landen in der Migration, siehe SeedDaten).
+            abteilung.HasData(SeedDaten.Abteilungen);
         });
 
         // ---------- Mitarbeiter ----------
@@ -84,6 +88,9 @@ public class PersonalDbContext(DbContextOptions<PersonalDbContext> options) : Db
                 .WithMany(a => a.Mitarbeiter)
                 .HasForeignKey(m => m.AbteilungId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            // Testdaten: 10 Mitarbeiter (landen in der Migration, siehe SeedDaten).
+            mitarbeiter.HasData(SeedDaten.Mitarbeiter);
         });
 
         // ---------- Urlaubsantrag ----------

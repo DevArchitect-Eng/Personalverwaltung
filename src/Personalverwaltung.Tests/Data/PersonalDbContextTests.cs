@@ -11,8 +11,11 @@ namespace Personalverwaltung.Tests.Data;
 /// Datumsformat in der Datenbank, Unique-Indizes (R1), RESTRICT (R2) und CASCADE (R3).
 /// </summary>
 /// <remarks>
-/// Jeder Test bekommt eine eigene, leere Datenbank. Die In-Memory-Datenbank lebt nur, solange
-/// die Verbindung offen ist; deshalb wird sie hier einmal geöffnet und am Ende geschlossen.
+/// Jeder Test bekommt eine eigene Datenbank, angelegt mit der echten Migration. Sie enthält deshalb
+/// schon die Testdaten (3 Abteilungen, 10 Mitarbeiter, siehe SeedDaten). Die Tests verwenden eigene
+/// Namen und E-Mails, die nicht mit diesen Daten kollidieren, und lesen gezielt per Id.
+/// Die In-Memory-Datenbank lebt nur, solange die Verbindung offen ist; deshalb wird sie hier
+/// einmal geöffnet und am Ende geschlossen.
 /// </remarks>
 public sealed class PersonalDbContextTests : IDisposable
 {
@@ -24,8 +27,8 @@ public sealed class PersonalDbContextTests : IDisposable
     {
         _verbindung.Open();
         using var db = NeuerKontext();
-        // Legt die Tabellen direkt aus dem Modell an (die Migration kommt erst mit #3).
-        db.Database.EnsureCreated();
+        // Legt die Tabellen über die Migrationen an, genau wie die API beim Start.
+        db.Database.Migrate();
     }
 
     public void Dispose() => _verbindung.Dispose();
@@ -34,16 +37,20 @@ public sealed class PersonalDbContextTests : IDisposable
     private PersonalDbContext NeuerKontext() =>
         new(new DbContextOptionsBuilder<PersonalDbContext>().UseSqlite(_verbindung).Options);
 
-    // Legt eine Abteilung mit einem Mitarbeiter an und gibt die Id des Mitarbeiters zurück.
-    private int LegeMitarbeiterAn(string email = "anna.schmidt@firma.de")
+    // Name und E-Mail der Testdaten dieser Klasse; kommen in SeedDaten nicht vor.
+    private const string TestAbteilung = "Testabteilung";
+    private const string TestEmail = "erika.muster@firma.de";
+
+    // Legt eine eigene Abteilung mit einem Mitarbeiter an und gibt die Id des Mitarbeiters zurück.
+    private int LegeMitarbeiterAn()
     {
         using var db = NeuerKontext();
-        var abteilung = new Abteilung { Name = "Vertrieb" };
+        var abteilung = new Abteilung { Name = TestAbteilung };
         var mitarbeiter = new Mitarbeiter
         {
-            Vorname = "Anna",
-            Nachname = "Schmidt",
-            Email = email,
+            Vorname = "Erika",
+            Nachname = "Muster",
+            Email = TestEmail,
             Eintrittsdatum = new DateOnly(2024, 3, 1),
             Abteilung = abteilung
         };
@@ -75,7 +82,7 @@ public sealed class PersonalDbContextTests : IDisposable
             db.SaveChanges();
         }
 
-        Assert.Equal("01-03-2024", LeseRohwert("SELECT Eintrittsdatum FROM Mitarbeiter"));
+        Assert.Equal("01-03-2024", LeseRohwert($"SELECT Eintrittsdatum FROM Mitarbeiter WHERE Id = {mitarbeiterId}"));
         Assert.Equal("21-12-2026", LeseRohwert("SELECT Startdatum FROM Urlaubsantrag"));
         Assert.Equal("03-01-2027", LeseRohwert("SELECT Enddatum FROM Urlaubsantrag"));
 
@@ -156,12 +163,12 @@ public sealed class PersonalDbContextTests : IDisposable
         LegeMitarbeiterAn();
 
         using var db = NeuerKontext();
-        var abteilungId = db.Abteilungen.Single().Id;
+        var abteilungId = db.Abteilungen.Single(a => a.Name == TestAbteilung).Id;
         db.Mitarbeiter.Add(new Mitarbeiter
         {
             Vorname = "Ben",
             Nachname = "Meier",
-            Email = "anna.schmidt@firma.de",
+            Email = TestEmail,
             Eintrittsdatum = new DateOnly(2025, 1, 1),
             AbteilungId = abteilungId
         });
@@ -173,10 +180,10 @@ public sealed class PersonalDbContextTests : IDisposable
     public void DoppelterAbteilungsname_WirdVonDerDatenbankAbgelehnt()
     {
         using var db = NeuerKontext();
-        db.Abteilungen.Add(new Abteilung { Name = "IT" });
+        db.Abteilungen.Add(new Abteilung { Name = TestAbteilung });
         db.SaveChanges();
 
-        db.Abteilungen.Add(new Abteilung { Name = "IT" });
+        db.Abteilungen.Add(new Abteilung { Name = TestAbteilung });
 
         Assert.Throws<DbUpdateException>(() => db.SaveChanges());
     }
@@ -188,7 +195,7 @@ public sealed class PersonalDbContextTests : IDisposable
 
         // Direkt per SQL, damit wirklich die Datenbank (ON DELETE RESTRICT) prüft und nicht EF Core.
         using var befehl = _verbindung.CreateCommand();
-        befehl.CommandText = "DELETE FROM Abteilung";
+        befehl.CommandText = $"DELETE FROM Abteilung WHERE Name = '{TestAbteilung}'";
 
         Assert.Throws<SqliteException>(() => befehl.ExecuteNonQuery());
     }
