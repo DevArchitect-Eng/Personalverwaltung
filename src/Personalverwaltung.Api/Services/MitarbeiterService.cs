@@ -188,7 +188,9 @@ public class MitarbeiterService(PersonalDbContext db) : IMitarbeiterService
         {
             await db.SaveChangesAsync();
         }
-        catch (DbUpdateException)
+        // 2067 = SQLITE_CONSTRAINT_UNIQUE: nur eine doppelte E-Mail ist ein Konflikt.
+        // Andere Datenbankfehler (z. B. Abteilung inzwischen gelöscht) bleiben ein 500.
+        catch (DbUpdateException ex) when (ex.InnerException is Microsoft.Data.Sqlite.SqliteException { SqliteExtendedErrorCode: 2067 })
         {
             throw new KonfliktException($"Ein Mitarbeiter mit der E-Mail '{email}' gibt es bereits.");
         }
