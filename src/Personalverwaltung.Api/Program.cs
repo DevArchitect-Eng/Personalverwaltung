@@ -1,6 +1,6 @@
 // Einstiegspunkt der Web-API.
-// OpenAPI/Swagger kommt in einem folgenden Ticket dazu.
 
+using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using Personalverwaltung.Api.Data;
 using Personalverwaltung.Api.Services;
@@ -27,6 +27,28 @@ builder.Services.AddScoped<IAbteilungService, AbteilungService>();
 builder.Services.AddScoped<IMitarbeiterService, MitarbeiterService>();
 builder.Services.AddScoped<IUrlaubsantragService, UrlaubsantragService>();
 
+// OpenAPI-Beschreibung der Schnittstelle (TS-02, Kapitel 8.1). Sie wird aus den Controllern und
+// ihren [ProducesResponseType]-Attributen erzeugt und unten unter /openapi/v1.json bereitgestellt.
+builder.Services.AddOpenApi(options =>
+{
+    // Ein "Schema-Transformer" darf die erzeugte Beschreibung eines Datentyps nachträglich ändern.
+    // Ohne ihn stünde DateOnly als Standard-Datum (format "date", also yyyy-MM-dd) in der
+    // Beschreibung, und Swagger würde "2026-12-21" als Beispiel vorschlagen. Das lehnt die API
+    // aber mit 400 ab, weil sie dd-MM-yyyy erwartet (DateOnlyJsonConverter, Kapitel 8.1).
+    options.AddSchemaTransformer((schema, context, cancellationToken) =>
+    {
+        var typ = context.JsonTypeInfo.Type;
+        if (typ == typeof(DateOnly) || typ == typeof(DateOnly?))
+        {
+            schema.Format = null;                             // kein ISO-Datum mehr
+            schema.Pattern = @"^\d{2}-\d{2}-\d{4}$";           // Tag-Monat-Jahr mit Bindestrichen
+            schema.Description = "Datum im Format dd-MM-yyyy";
+            schema.Examples = [JsonValue.Create("21-12-2026")]; // Beispielwert in Swagger
+        }
+        return Task.CompletedTask;
+    });
+});
+
 var app = builder.Build();
 
 // Datenbank beim Start anlegen bzw. auf den neuesten Stand bringen (TS-01):
@@ -37,6 +59,17 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<PersonalDbContext>();
     db.Database.Migrate();
+}
+
+// OpenAPI und Swagger UI nur in der Entwicklung (launchSettings.json setzt Development).
+// Im Betrieb soll die API ihre Beschreibung nicht nach außen zeigen.
+if (app.Environment.IsDevelopment())
+{
+    // Liefert die OpenAPI-Beschreibung als JSON unter /openapi/v1.json.
+    app.MapOpenApi();
+
+    // Swagger UI unter /swagger: liest /openapi/v1.json und zeigt alle Endpunkte mit "Try it out" an.
+    app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json", "Personalverwaltung API v1"));
 }
 
 app.UseHttpsRedirection();
