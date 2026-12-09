@@ -20,8 +20,17 @@ public class UrlaubsantraegeController(IUrlaubsantragService service) : Controll
     /// <summary>Anträge, optional gefiltert nach Mitarbeiter und Status (z. B. ?status=Beantragt).</summary>
     [HttpGet]
     [ProducesResponseType<List<UrlaubsantragDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<List<UrlaubsantragDto>>> GetAll(int? mitarbeiterId, UrlaubsStatus? status)
     {
+        // In der URL nimmt ASP.NET für ein Enum auch Zahlen an, sogar ungültige wie ?status=7.
+        // Die lehnen wir ab, wie es der UrlaubsStatusJsonConverter im JSON auch tut.
+        if (status is not null && !Enum.IsDefined(status.Value))
+        {
+            ModelState.AddModelError(nameof(status), $"Den Status '{(int)status.Value}' gibt es nicht.");
+            return ValidationProblem(ModelState);
+        }
+
         return await service.GetAllAsync(mitarbeiterId, status);
     }
 

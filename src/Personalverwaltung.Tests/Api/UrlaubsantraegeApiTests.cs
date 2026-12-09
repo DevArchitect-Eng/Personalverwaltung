@@ -116,6 +116,15 @@ public sealed class UrlaubsantraegeApiTests : IDisposable
     }
 
     [Fact]
+    public async Task Liste_UngueltigerStatusAlsZahl_Liefert400()
+    {
+        var antwort = await _client.GetAsync("/api/urlaubsantraege?status=7");
+
+        Assert.Equal(HttpStatusCode.BadRequest, antwort.StatusCode);
+        await FehlerBeimFeld(antwort, "status");
+    }
+
+    [Fact]
     public async Task EinzelnerAntrag_UnbekannteId_Liefert404()
     {
         var antwort = await _client.GetAsync("/api/urlaubsantraege/999");
