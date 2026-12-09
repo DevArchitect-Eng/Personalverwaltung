@@ -57,7 +57,7 @@ classDiagram
     <<interface>>
     +GetAllAsync(mitarbeiterId, status) List~UrlaubsantragDto~
     +GetByIdAsync(id) UrlaubsantragDto?
-    +CreateAsync(dto) UrlaubsantragDto
+    +CreateAsync(dto) UrlaubsantragDto?
     +UpdateAsync(id, dto) bool
     +GenehmigenAsync(id) bool
     +AblehnenAsync(id) bool
@@ -91,3 +91,4 @@ classDiagram
   MitarbeiterService ..> EingabeFehlerException : wirft
   AbteilungService ..> KonfliktException : wirft
   UrlaubsantragService ..> KonfliktException : wirft
+  UrlaubsantragService ..> EingabeFehlerException : wirft
