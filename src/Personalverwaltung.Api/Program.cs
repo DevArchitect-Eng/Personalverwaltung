@@ -1,5 +1,5 @@
 // Einstiegspunkt der Web-API.
-// Services und OpenAPI/Swagger kommen in den folgenden Tickets dazu.
+// OpenAPI/Swagger kommt in einem folgenden Ticket dazu.
 
 using Microsoft.EntityFrameworkCore;
 using Personalverwaltung.Api.Data;
@@ -19,6 +19,7 @@ builder.Services.AddDbContext<PersonalDbContext>(options => options.UseSqlite(co
 // Services: pro Anfrage eine Instanz (wie der DbContext). Die Controller bekommen sie per Konstruktor.
 builder.Services.AddScoped<IAbteilungService, AbteilungService>();
 builder.Services.AddScoped<IMitarbeiterService, MitarbeiterService>();
+builder.Services.AddScoped<IUrlaubsantragService, UrlaubsantragService>();
 
 var app = builder.Build();
 
