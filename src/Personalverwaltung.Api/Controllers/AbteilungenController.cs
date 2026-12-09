@@ -37,7 +37,7 @@ public class AbteilungenController(IAbteilungService service) : ControllerBase
     /// <summary>Legt eine Abteilung an (201 mit Location-Header).</summary>
     [HttpPost]
     [ProducesResponseType<AbteilungDto>(StatusCodes.Status201Created)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<AbteilungDto>> Create(AbteilungSpeichernDto dto)
     {
@@ -56,7 +56,7 @@ public class AbteilungenController(IAbteilungService service) : ControllerBase
     /// <summary>Benennt eine Abteilung um.</summary>
     [HttpPut("{id:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Update(int id, AbteilungSpeichernDto dto)
