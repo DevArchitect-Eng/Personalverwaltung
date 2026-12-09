@@ -35,6 +35,7 @@ builder.Services.AddOpenApi(options =>
     // Ohne ihn stünde DateOnly als Standard-Datum (format "date", also yyyy-MM-dd) in der
     // Beschreibung, und Swagger würde "2026-12-21" als Beispiel vorschlagen. Das lehnt die API
     // aber mit 400 ab, weil sie dd-MM-yyyy erwartet (DateOnlyJsonConverter, Kapitel 8.1).
+    // Muster und Beispiel dienen nur der Anzeige; geprüft wird das Datum weiterhin vom Converter.
     options.AddSchemaTransformer((schema, context, cancellationToken) =>
     {
         var typ = context.JsonTypeInfo.Type;

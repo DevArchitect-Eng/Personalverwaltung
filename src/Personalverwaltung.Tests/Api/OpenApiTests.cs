@@ -38,7 +38,6 @@ public sealed class OpenApiTests : IDisposable
     }
 
     // Methode, Route und erwartete Statuscodes genau wie in der Tabelle in Kapitel 8.2.
-    // Abweichung: GET /api/urlaubsantraege liefert zusätzlich 400 bei einem ungültigen Status.
     public static TheoryData<string, string, string> EndpunkteAusKapitel8 => new()
     {
         { "get", "/api/abteilungen", "200" },
@@ -78,8 +77,10 @@ public sealed class OpenApiTests : IDisposable
         using var json = await OpenApiLaden();
 
         // Jede Route kann mehrere Methoden haben (GET, PUT, ...); gezählt wird jede Methode einzeln.
+        // Andere Einträge unter einer Route (z. B. "parameters") sind keine Endpunkte.
+        string[] methoden = ["get", "post", "put", "delete", "patch"];
         var anzahl = json.RootElement.GetProperty("paths").EnumerateObject()
-            .Sum(route => route.Value.EnumerateObject().Count());
+            .Sum(route => route.Value.EnumerateObject().Count(eintrag => methoden.Contains(eintrag.Name)));
 
         Assert.Equal(17, anzahl);
     }
@@ -112,8 +113,9 @@ public sealed class OpenApiTests : IDisposable
     public async Task OpenApiUndSwagger_ImProductionModus_Liefern404()
     {
         // Eigener Client mit derselben Test-Datenbank, aber im Production-Modus.
+        // Direkt über https, damit UseHttpsRedirection nicht mit 307 dazwischenfunkt.
         using var production = _factory.WithWebHostBuilder(b => b.UseEnvironment("Production"));
-        using var client = production.CreateClient();
+        using var client = production.CreateClient(new() { BaseAddress = new Uri("https://localhost") });
 
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/openapi/v1.json")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/swagger/index.html")).StatusCode);

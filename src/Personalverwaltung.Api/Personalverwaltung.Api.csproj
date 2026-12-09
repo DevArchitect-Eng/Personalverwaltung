@@ -26,7 +26,8 @@
          aus den Controllern. Version 10.x passend zu .NET 10 (11.x setzt .NET 11 voraus). -->
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
     <!-- Swagger UI unter /swagger: zeigt /openapi/v1.json im Browser an und macht jeden
-         Endpunkt mit "Try it out" testbar. -->
+         Endpunkt mit "Try it out" testbar. Swashbuckle hat eine eigene Versionsnummer,
+         unabhängig von .NET; Version 11.x läuft mit .NET 10. -->
     <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="11.0.1" />
   </ItemGroup>
 
