@@ -5,7 +5,7 @@ namespace Personalverwaltung.Tests.Models;
 
 /// <summary>
 /// Unit-Tests für die Entität Urlaubsantrag: Standardwerte und BerechneWerktage().
-/// Der Testfall TF-14 selbst (über den Service) folgt mit den Service-Tests.
+/// Der Testfall TF-14 selbst (über den Service) steht in Services/UrlaubsantragServiceTests.
 /// </summary>
 public class UrlaubsantragTests
 {
