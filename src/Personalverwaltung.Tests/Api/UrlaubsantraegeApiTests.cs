@@ -38,9 +38,9 @@ public sealed class UrlaubsantraegeApiTests : IDisposable
     /// <summary>Erfasst einen Antrag über die API und gibt das Ergebnis zurück.</summary>
     private async Task<UrlaubsantragDto> Erfassen(DateOnly start, DateOnly ende)
     {
-        var antwort = await _client.PostAsJsonAsync("/api/urlaubsantraege", Eingabe(start, ende));
+        var antwort = await _client.PostAsJsonAsync("/api/urlaubsantraege", Eingabe(start, ende), ApiJson.Optionen);
         Assert.Equal(HttpStatusCode.Created, antwort.StatusCode);
-        return (await antwort.Content.ReadFromJsonAsync<UrlaubsantragDto>())!;
+        return (await antwort.Content.ReadFromJsonAsync<UrlaubsantragDto>(ApiJson.Optionen))!;
     }
 
     // Liest aus dem ProblemDetails-JSON die Fehlermeldungen zu einem Feld ("errors.<Feld>").
@@ -56,10 +56,10 @@ public sealed class UrlaubsantraegeApiTests : IDisposable
     public async Task Erfassen_GueltigerAntrag_Liefert201MitLocationHeader()
     {
         var antwort = await _client.PostAsJsonAsync("/api/urlaubsantraege",
-            Eingabe(new DateOnly(2027, 7, 5), new DateOnly(2027, 7, 9)));
+            Eingabe(new DateOnly(2027, 7, 5), new DateOnly(2027, 7, 9)), ApiJson.Optionen);
 
         Assert.Equal(HttpStatusCode.Created, antwort.StatusCode);
-        var neu = (await antwort.Content.ReadFromJsonAsync<UrlaubsantragDto>())!;
+        var neu = (await antwort.Content.ReadFromJsonAsync<UrlaubsantragDto>(ApiJson.Optionen))!;
         Assert.Equal(UrlaubsStatus.Beantragt, neu.Status);
         Assert.Equal(5, neu.Werktage);
 
@@ -67,14 +67,14 @@ public sealed class UrlaubsantraegeApiTests : IDisposable
         Assert.NotNull(antwort.Headers.Location);
         var einzeln = await _client.GetAsync(antwort.Headers.Location);
         Assert.Equal(HttpStatusCode.OK, einzeln.StatusCode);
-        Assert.Equal(neu.Id, (await einzeln.Content.ReadFromJsonAsync<UrlaubsantragDto>())!.Id);
+        Assert.Equal(neu.Id, (await einzeln.Content.ReadFromJsonAsync<UrlaubsantragDto>(ApiJson.Optionen))!.Id);
     }
 
     [Fact]
     public async Task Erfassen_EndeVorStart_Liefert400MitFehlerBeimFeldEnddatum()
     {
         var antwort = await _client.PostAsJsonAsync("/api/urlaubsantraege",
-            Eingabe(new DateOnly(2027, 7, 9), new DateOnly(2027, 7, 5)));
+            Eingabe(new DateOnly(2027, 7, 9), new DateOnly(2027, 7, 5)), ApiJson.Optionen);
 
         Assert.Equal(HttpStatusCode.BadRequest, antwort.StatusCode);
         await FehlerBeimFeld(antwort, "Enddatum");
@@ -84,7 +84,7 @@ public sealed class UrlaubsantraegeApiTests : IDisposable
     public async Task Erfassen_UnbekannterMitarbeiter_Liefert404()
     {
         var antwort = await _client.PostAsJsonAsync("/api/urlaubsantraege",
-            Eingabe(new DateOnly(2027, 7, 5), new DateOnly(2027, 7, 9), mitarbeiterId: 999));
+            Eingabe(new DateOnly(2027, 7, 5), new DateOnly(2027, 7, 9), mitarbeiterId: 999), ApiJson.Optionen);
 
         Assert.Equal(HttpStatusCode.NotFound, antwort.StatusCode);
     }
@@ -95,7 +95,7 @@ public sealed class UrlaubsantraegeApiTests : IDisposable
         await Erfassen(new DateOnly(2027, 7, 5), new DateOnly(2027, 7, 9));
 
         var antwort = await _client.PostAsJsonAsync("/api/urlaubsantraege",
-            Eingabe(new DateOnly(2027, 7, 9), new DateOnly(2027, 7, 12)));
+            Eingabe(new DateOnly(2027, 7, 9), new DateOnly(2027, 7, 12)), ApiJson.Optionen);
 
         Assert.Equal(HttpStatusCode.Conflict, antwort.StatusCode);
     }
@@ -110,7 +110,7 @@ public sealed class UrlaubsantraegeApiTests : IDisposable
         var antwort = await _client.GetAsync("/api/urlaubsantraege?mitarbeiterId=1&status=Genehmigt");
 
         Assert.Equal(HttpStatusCode.OK, antwort.StatusCode);
-        var liste = (await antwort.Content.ReadFromJsonAsync<List<UrlaubsantragDto>>())!;
+        var liste = (await antwort.Content.ReadFromJsonAsync<List<UrlaubsantragDto>>(ApiJson.Optionen))!;
         Assert.Equal(antrag.Id, Assert.Single(liste).Id);
         Assert.Equal("Anna Schmidt", liste[0].MitarbeiterName);
     }
@@ -139,11 +139,11 @@ public sealed class UrlaubsantraegeApiTests : IDisposable
         var verlaengert = new UrlaubsantragAendernDto { Startdatum = new DateOnly(2026, 12, 21), Enddatum = new DateOnly(2027, 1, 8) };
         var endeVorStart = new UrlaubsantragAendernDto { Startdatum = new DateOnly(2027, 1, 8), Enddatum = new DateOnly(2026, 12, 21) };
 
-        var ok = await _client.PutAsJsonAsync($"/api/urlaubsantraege/{antrag.Id}", verlaengert);
-        var ungueltig = await _client.PutAsJsonAsync($"/api/urlaubsantraege/{antrag.Id}", endeVorStart);
-        var unbekannt = await _client.PutAsJsonAsync("/api/urlaubsantraege/999", verlaengert);
+        var ok = await _client.PutAsJsonAsync($"/api/urlaubsantraege/{antrag.Id}", verlaengert, ApiJson.Optionen);
+        var ungueltig = await _client.PutAsJsonAsync($"/api/urlaubsantraege/{antrag.Id}", endeVorStart, ApiJson.Optionen);
+        var unbekannt = await _client.PutAsJsonAsync("/api/urlaubsantraege/999", verlaengert, ApiJson.Optionen);
         await _client.PutAsync($"/api/urlaubsantraege/{antrag.Id}/genehmigen", null);
-        var genehmigt = await _client.PutAsJsonAsync($"/api/urlaubsantraege/{antrag.Id}", verlaengert);
+        var genehmigt = await _client.PutAsJsonAsync($"/api/urlaubsantraege/{antrag.Id}", verlaengert, ApiJson.Optionen);
 
         Assert.Equal(HttpStatusCode.NoContent, ok.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, ungueltig.StatusCode);

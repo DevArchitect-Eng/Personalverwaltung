@@ -50,7 +50,7 @@ public sealed class MitarbeiterApiTests : IDisposable
         var dto = GueltigeEingabe();
         dto.Nachname = "";
 
-        var antwort = await _client.PostAsJsonAsync("/api/mitarbeiter", dto);
+        var antwort = await _client.PostAsJsonAsync("/api/mitarbeiter", dto, ApiJson.Optionen);
 
         Assert.Equal(HttpStatusCode.BadRequest, antwort.StatusCode);
         await FehlerBeimFeld(antwort, "Nachname");
@@ -62,7 +62,7 @@ public sealed class MitarbeiterApiTests : IDisposable
         var dto = GueltigeEingabe();
         dto.Email = "abc";
 
-        var antwort = await _client.PostAsJsonAsync("/api/mitarbeiter", dto);
+        var antwort = await _client.PostAsJsonAsync("/api/mitarbeiter", dto, ApiJson.Optionen);
 
         Assert.Equal(HttpStatusCode.BadRequest, antwort.StatusCode);
         await FehlerBeimFeld(antwort, "Email");
@@ -78,20 +78,20 @@ public sealed class MitarbeiterApiTests : IDisposable
         dto.Email = "anna.schmidt@firma.de";
         dto.Position = "Geschäftsführerin";
 
-        var aendern = await _client.PutAsJsonAsync("/api/mitarbeiter/1", dto);
+        var aendern = await _client.PutAsJsonAsync("/api/mitarbeiter/1", dto, ApiJson.Optionen);
 
         Assert.Equal(HttpStatusCode.NoContent, aendern.StatusCode);
-        var gelesen = await _client.GetFromJsonAsync<MitarbeiterDto>("/api/mitarbeiter/1");
+        var gelesen = await _client.GetFromJsonAsync<MitarbeiterDto>("/api/mitarbeiter/1", ApiJson.Optionen);
         Assert.Equal("Geschäftsführerin", gelesen!.Position);
     }
 
     [Fact]
     public async Task Anlegen_Liefert201MitLocationHeader()
     {
-        var antwort = await _client.PostAsJsonAsync("/api/mitarbeiter", GueltigeEingabe());
+        var antwort = await _client.PostAsJsonAsync("/api/mitarbeiter", GueltigeEingabe(), ApiJson.Optionen);
 
         Assert.Equal(HttpStatusCode.Created, antwort.StatusCode);
-        var neu = await antwort.Content.ReadFromJsonAsync<MitarbeiterDto>();
+        var neu = await antwort.Content.ReadFromJsonAsync<MitarbeiterDto>(ApiJson.Optionen);
         Assert.EndsWith($"/api/mitarbeiter/{neu!.Id}", antwort.Headers.Location!.ToString());
     }
 
@@ -101,7 +101,7 @@ public sealed class MitarbeiterApiTests : IDisposable
         var dto = GueltigeEingabe();
         dto.Email = "anna.schmidt@firma.de";
 
-        var antwort = await _client.PostAsJsonAsync("/api/mitarbeiter", dto);
+        var antwort = await _client.PostAsJsonAsync("/api/mitarbeiter", dto, ApiJson.Optionen);
 
         Assert.Equal(HttpStatusCode.Conflict, antwort.StatusCode);
     }
@@ -112,7 +112,7 @@ public sealed class MitarbeiterApiTests : IDisposable
         var dto = GueltigeEingabe();
         dto.AbteilungId = 999;
 
-        var antwort = await _client.PostAsJsonAsync("/api/mitarbeiter", dto);
+        var antwort = await _client.PostAsJsonAsync("/api/mitarbeiter", dto, ApiJson.Optionen);
 
         Assert.Equal(HttpStatusCode.BadRequest, antwort.StatusCode);
         await FehlerBeimFeld(antwort, "AbteilungId");
@@ -122,17 +122,17 @@ public sealed class MitarbeiterApiTests : IDisposable
     public async Task UnbekannteId_Liefert404BeiLesenAendernUndLoeschen()
     {
         Assert.Equal(HttpStatusCode.NotFound, (await _client.GetAsync("/api/mitarbeiter/999")).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await _client.PutAsJsonAsync("/api/mitarbeiter/999", GueltigeEingabe())).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await _client.PutAsJsonAsync("/api/mitarbeiter/999", GueltigeEingabe(), ApiJson.Optionen)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await _client.DeleteAsync("/api/mitarbeiter/999")).StatusCode);
     }
 
     [Fact]
     public async Task Liste_MitSucheUndAbteilungsfilter_Liefert200()
     {
-        var alle = await _client.GetFromJsonAsync<List<MitarbeiterDto>>("/api/mitarbeiter");
+        var alle = await _client.GetFromJsonAsync<List<MitarbeiterDto>>("/api/mitarbeiter", ApiJson.Optionen);
         Assert.Equal(10, alle!.Count);
 
-        var gefiltert = await _client.GetFromJsonAsync<List<MitarbeiterDto>>("/api/mitarbeiter?suche=m%C3%BCl&abteilungId=1");
+        var gefiltert = await _client.GetFromJsonAsync<List<MitarbeiterDto>>("/api/mitarbeiter?suche=m%C3%BCl&abteilungId=1", ApiJson.Optionen);
         Assert.Equal("Müller", Assert.Single(gefiltert!).Nachname);
     }
 
