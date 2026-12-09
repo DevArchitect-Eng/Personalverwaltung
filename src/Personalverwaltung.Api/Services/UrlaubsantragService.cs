@@ -73,7 +73,16 @@ public class UrlaubsantragService(PersonalDbContext db) : IUrlaubsantragService
             ErstelltAm = DateTime.UtcNow
         };
         db.Urlaubsantraege.Add(antrag);
-        await db.SaveChangesAsync();
+        try
+        {
+            await db.SaveChangesAsync();
+        }
+        // 787 = SQLITE_CONSTRAINT_FOREIGNKEY: Der Mitarbeiter wurde nach der Prüfung oben gelöscht
+        // (zweite Anfrage gleichzeitig). Wie "nicht gefunden" behandeln, damit der Client 404 statt 500 bekommt.
+        catch (DbUpdateException ex) when (ex.InnerException is Microsoft.Data.Sqlite.SqliteException { SqliteExtendedErrorCode: 787 })
+        {
+            return null;
+        }
 
         return NachDto(antrag, mitarbeiter);
     }
@@ -162,6 +171,11 @@ public class UrlaubsantragService(PersonalDbContext db) : IUrlaubsantragService
     /// R5: Wirft KonfliktException, wenn sich der Zeitraum mit einem beantragten oder genehmigten Antrag
     /// desselben Mitarbeiters überschneidet. Abgelehnte Anträge zählen nicht.
     /// </summary>
+    /// <remarks>
+    /// Bewusst in Kauf genommen: Kommen zwei Anfragen für denselben Mitarbeiter fast gleichzeitig an,
+    /// können beide die Prüfung bestehen, bevor eine davon gespeichert ist. Eine Datenbankregel dagegen gibt
+    /// es nicht (Datumsvergleich auf Text geht nicht). Bei einem einzelnen HR-Anwender ist das kein Problem.
+    /// </remarks>
     /// <param name="eigeneId">Beim Ändern die Id des Antrags selbst, damit er nicht mit sich selbst verglichen wird.</param>
     private async Task PruefeUeberschneidungAsync(int mitarbeiterId, DateOnly start, DateOnly ende, int? eigeneId)
     {
