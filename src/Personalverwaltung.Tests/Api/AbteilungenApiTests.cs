@@ -28,9 +28,9 @@ public sealed class AbteilungenApiTests : IDisposable
     public async Task TF09_LeereAbteilungLoeschen_Liefert204()
     {
         // Leere Abteilung anlegen (die Seed-Abteilungen haben alle Mitarbeiter).
-        var anlegen = await _client.PostAsJsonAsync("/api/abteilungen", new AbteilungSpeichernDto { Name = "Einkauf" });
+        var anlegen = await _client.PostAsJsonAsync("/api/abteilungen", new AbteilungSpeichernDto { Name = "Einkauf" }, ApiJson.Optionen);
         Assert.Equal(HttpStatusCode.Created, anlegen.StatusCode);
-        var neu = await anlegen.Content.ReadFromJsonAsync<AbteilungDto>();
+        var neu = await anlegen.Content.ReadFromJsonAsync<AbteilungDto>(ApiJson.Optionen);
         Assert.NotNull(neu);
 
         var loeschen = await _client.DeleteAsync($"/api/abteilungen/{neu.Id}");

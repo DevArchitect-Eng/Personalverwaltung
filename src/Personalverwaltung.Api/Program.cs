@@ -11,7 +11,8 @@ var builder = WebApplication.CreateBuilder(args);
 // Controller-basierte API (kein Minimal-API): Endpunkte liegen in Controllers/.
 // Der DateOnlyJsonConverter aus Shared sorgt dafür, dass Datumswerte im JSON als dd-MM-yyyy
 // gelesen und geschrieben werden (z. B. "21-12-2026") statt im Standardformat yyyy-MM-dd.
-// Der Client registriert denselben Converter, damit beide Seiten dasselbe Format sprechen.
+// Der WPF-Client muss denselben Converter in seinem ApiClient registrieren (#11), damit beide
+// Seiten dasselbe Format sprechen. Sonst lehnt die API seine Datumswerte mit 400 ab.
 builder.Services.AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new DateOnlyJsonConverter()));
 
