@@ -4,11 +4,16 @@
 using Microsoft.EntityFrameworkCore;
 using Personalverwaltung.Api.Data;
 using Personalverwaltung.Api.Services;
+using Personalverwaltung.Shared.Json;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Controller-basierte API (kein Minimal-API): Endpunkte liegen in Controllers/.
-builder.Services.AddControllers();
+// Der DateOnlyJsonConverter aus Shared sorgt dafür, dass Datumswerte im JSON als dd-MM-yyyy
+// gelesen und geschrieben werden (z. B. "21-12-2026") statt im Standardformat yyyy-MM-dd.
+// Der Client registriert denselben Converter, damit beide Seiten dasselbe Format sprechen.
+builder.Services.AddControllers()
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new DateOnlyJsonConverter()));
 
 // Datenbankkontext mit SQLite. Der Connection-String steht in appsettings.json
 // unter ConnectionStrings:PersonalDb ("Data Source=personal.db").
