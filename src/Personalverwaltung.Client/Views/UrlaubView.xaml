@@ -39,13 +39,13 @@
 
         <!-- Unten: Buttons, gebunden an die Befehle im ViewModel (kein Click-Ereignis im Code-Behind). -->
         <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,8,0,0">
-            <Button Content="Neu" Command="{Binding NeuCommand}" />
-            <Button Content="Speichern" Command="{Binding SpeichernCommand}" />
-            <Button Content="Abbrechen" Command="{Binding AbbrechenCommand}" />
-            <Button Content="Löschen" Command="{Binding LoeschenCommand}" />
+            <Button Style="{StaticResource Aktionsbutton}" Content="Neu" Command="{Binding NeuCommand}" />
+            <Button Style="{StaticResource Aktionsbutton}" Content="Speichern" Command="{Binding SpeichernCommand}" />
+            <Button Style="{StaticResource Aktionsbutton}" Content="Abbrechen" Command="{Binding AbbrechenCommand}" />
+            <Button Style="{StaticResource Aktionsbutton}" Content="Löschen" Command="{Binding LoeschenCommand}" />
             <!-- Nur in dieser Registerkarte: Statuswechsel eines beantragten Antrags. -->
-            <Button Content="Genehmigen" Command="{Binding GenehmigenCommand}" />
-            <Button Content="Ablehnen" Command="{Binding AblehnenCommand}" />
+            <Button Style="{StaticResource Aktionsbutton}" Content="Genehmigen" Command="{Binding GenehmigenCommand}" />
+            <Button Style="{StaticResource Aktionsbutton}" Content="Ablehnen" Command="{Binding AblehnenCommand}" />
         </StackPanel>
 
         <!-- Statuszeile für Erfolgs- und Fehlermeldungen. -->
