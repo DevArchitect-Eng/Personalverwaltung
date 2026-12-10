@@ -19,6 +19,7 @@ classDiagram
   class MitarbeiterViewModel {
     +ObservableCollection~MitarbeiterDto~ Mitarbeiter
     +MitarbeiterDto? Ausgewaehlt
+    +string Statusmeldung
     +string Suchtext
     +AbteilungDto? FilterAbteilung
     +ObservableCollection~AbteilungDto~ Abteilungen
@@ -31,6 +32,7 @@ classDiagram
   class AbteilungenViewModel {
     +ObservableCollection~AbteilungDto~ Abteilungen
     +AbteilungDto? Ausgewaehlt
+    +string Statusmeldung
     +ICommand NeuCommand
     +ICommand SpeichernCommand
     +ICommand AbbrechenCommand
@@ -39,6 +41,7 @@ classDiagram
   class UrlaubViewModel {
     +ObservableCollection~UrlaubsantragDto~ Antraege
     +UrlaubsantragDto? Ausgewaehlt
+    +string Statusmeldung
     +UrlaubsStatus? FilterStatus
     +ObservableCollection~MitarbeiterDto~ Mitarbeiter
     +ICommand NeuCommand
@@ -63,6 +66,15 @@ classDiagram
   class MainWindow {
     <<View / XAML>>
   }
+  class MitarbeiterView {
+    <<View / XAML>>
+  }
+  class AbteilungenView {
+    <<View / XAML>>
+  }
+  class UrlaubView {
+    <<View / XAML>>
+  }
   ViewModelBase <|-- MainViewModel
   ViewModelBase <|-- MitarbeiterViewModel
   ViewModelBase <|-- AbteilungenViewModel
@@ -76,3 +88,9 @@ classDiagram
   UrlaubViewModel --> IApiClient
   IApiClient <|.. ApiClient
   MainWindow ..> MainViewModel : DataContext
+  MainWindow *-- MitarbeiterView
+  MainWindow *-- AbteilungenView
+  MainWindow *-- UrlaubView
+  MitarbeiterView ..> MitarbeiterViewModel : DataContext
+  AbteilungenView ..> AbteilungenViewModel : DataContext
+  UrlaubView ..> UrlaubViewModel : DataContext
