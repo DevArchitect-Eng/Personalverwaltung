@@ -63,6 +63,10 @@ classDiagram
   class ApiClient {
     -HttpClient http
   }
+  class ApiException {
+    +int? StatusCode
+    +Feldfehler
+  }
   class MainWindow {
     <<View / XAML>>
   }
@@ -87,6 +91,7 @@ classDiagram
   AbteilungenViewModel --> IApiClient
   UrlaubViewModel --> IApiClient
   IApiClient <|.. ApiClient
+  ApiClient ..> ApiException : wirft
   MainWindow ..> MainViewModel : DataContext
   MainWindow *-- MitarbeiterView
   MainWindow *-- AbteilungenView
