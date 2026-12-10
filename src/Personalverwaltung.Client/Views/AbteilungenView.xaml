@@ -1,0 +1,51 @@
+<UserControl x:Class="Personalverwaltung.Client.Views.AbteilungenView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--
+        Registerkarte „Abteilungen“. DataContext ist das passende ViewModel aus dem MainViewModel.
+        Gemeinsames Raster aller Registerkarten (Kapitel 9):
+        links Filter und Liste, rechts Formular, unten Buttons und Statuszeile.
+        Spalten der Liste und Formularfelder folgen mit Ticket #14.
+    -->
+    <Grid Margin="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />    <!-- Liste und Formular -->
+            <RowDefinition Height="Auto" /> <!-- Buttons -->
+            <RowDefinition Height="Auto" /> <!-- Statuszeile -->
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="3*" /> <!-- links: Liste -->
+            <ColumnDefinition Width="2*" /> <!-- rechts: Formular -->
+        </Grid.ColumnDefinitions>
+
+        <!-- Links: Filterfelder, darunter die Liste. -->
+        <DockPanel Grid.Row="0" Grid.Column="0" Margin="0,0,8,0">
+            <!-- Abteilungen haben laut Kapitel 9 keinen Filter. -->
+            <DataGrid ItemsSource="{Binding Abteilungen}"
+                      SelectedItem="{Binding Ausgewaehlt}"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      SelectionMode="Single" />
+        </DockPanel>
+
+        <!-- Rechts: Formular für den ausgewählten Datensatz. -->
+        <GroupBox Grid.Row="0" Grid.Column="1" Header="Abteilung">
+            <StackPanel Margin="8" />
+        </GroupBox>
+
+        <!-- Unten: Buttons, gebunden an die Befehle im ViewModel (kein Click-Ereignis im Code-Behind). -->
+        <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,8,0,0">
+            <Button Content="Neu" Command="{Binding NeuCommand}" />
+            <Button Content="Speichern" Command="{Binding SpeichernCommand}" />
+            <Button Content="Abbrechen" Command="{Binding AbbrechenCommand}" />
+            <Button Content="Löschen" Command="{Binding LoeschenCommand}" />
+        </StackPanel>
+
+        <!-- Statuszeile für Erfolgs- und Fehlermeldungen. -->
+        <StatusBar Grid.Row="2" Grid.ColumnSpan="2" Margin="0,8,0,0">
+            <StatusBarItem>
+                <TextBlock Text="{Binding Statusmeldung}" />
+            </StatusBarItem>
+        </StatusBar>
+    </Grid>
+</UserControl>
