@@ -1,3 +1,5 @@
+using Personalverwaltung.Client.Services;
+
 namespace Personalverwaltung.Client.ViewModels;
 
 /// <summary>
@@ -8,7 +10,15 @@ namespace Personalverwaltung.Client.ViewModels;
 /// </summary>
 public class UrlaubViewModel : ViewModelBase
 {
+    // Zugriff auf die API; kommt vom MainViewModel. Genutzt wird er ab Ticket #16.
+    private readonly IApiClient _api;
+
     private string _statusmeldung = string.Empty;
+
+    public UrlaubViewModel(IApiClient api)
+    {
+        _api = api;
+    }
 
     /// <summary>
     /// Text der Statuszeile unten in der Registerkarte, z. B. eine Erfolgs- oder Fehlermeldung.

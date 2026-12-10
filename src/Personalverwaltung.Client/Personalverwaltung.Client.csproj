@@ -12,4 +12,11 @@
     <ProjectReference Include="..\Personalverwaltung.Shared\Personalverwaltung.Shared.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Enthält die Basis-URL der API ("ApiBasisUrl"). App.xaml.cs liest die Datei beim Start
+         aus dem Programmordner, deshalb wird sie beim Build dorthin kopiert. Die Adresse lässt sich
+         so ändern, ohne neu zu kompilieren. -->
+    <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

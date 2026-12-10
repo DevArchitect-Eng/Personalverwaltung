@@ -1,3 +1,5 @@
+using Personalverwaltung.Client.Services;
+
 namespace Personalverwaltung.Client.ViewModels;
 
 /// <summary>
@@ -8,13 +10,14 @@ namespace Personalverwaltung.Client.ViewModels;
 /// </summary>
 public class MainViewModel : ViewModelBase
 {
-    public MainViewModel()
+    /// <param name="api">Der eine ApiClient aus App.xaml.cs; alle drei ViewModels teilen ihn sich.</param>
+    public MainViewModel(IApiClient api)
     {
         // Die drei ViewModels entstehen einmal beim Start und leben so lange wie das Fenster.
         // Deshalb reichen Eigenschaften ohne Setter, eine Änderungsmeldung ist nicht nötig.
-        MitarbeiterVM = new MitarbeiterViewModel();
-        AbteilungenVM = new AbteilungenViewModel();
-        UrlaubVM = new UrlaubViewModel();
+        MitarbeiterVM = new MitarbeiterViewModel(api);
+        AbteilungenVM = new AbteilungenViewModel(api);
+        UrlaubVM = new UrlaubViewModel(api);
     }
 
     /// <summary>ViewModel der Registerkarte „Mitarbeiter“.</summary>
