@@ -1,7 +1,17 @@
 <Application x:Class="Personalverwaltung.Client.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             StartupUri="Views/MainWindow.xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Kein StartupUri: Das Hauptfenster wird in App.xaml.cs erzeugt, damit es sein ViewModel bekommt. -->
     <Application.Resources>
+        <!--
+            Einheitliches Aussehen der Button-Leisten in den drei Registerkarten.
+            Mit x:Key und nicht für alle Buttons, weil ein Style ohne Key auch die Buttons
+            in DatePicker und Kalender verändern würde (z. B. den Aufklapp-Button).
+        -->
+        <Style x:Key="Aktionsbutton" TargetType="Button">
+            <Setter Property="MinWidth" Value="90" />
+            <Setter Property="Padding" Value="8,3" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+        </Style>
     </Application.Resources>
 </Application>
