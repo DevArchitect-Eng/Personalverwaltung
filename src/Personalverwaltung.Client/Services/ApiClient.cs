@@ -248,9 +248,9 @@ public class ApiClient : IApiClient
         {
             problem = await antwort.Content.ReadFromJsonAsync<ProblemAntwort>(JsonOptionen);
         }
-        catch (JsonException)
+        catch (Exception ex) when (ex is JsonException or InvalidOperationException or NotSupportedException)
         {
-            // Kein ProblemDetails im Inhalt (z. B. leer oder eine HTML-Fehlerseite):
+            // Kein ProblemDetails im Inhalt (z. B. leer, eine HTML-Fehlerseite oder ein unbekannter Zeichensatz):
             // dann bleibt problem null, und unten greift die allgemeine Meldung.
         }
 
