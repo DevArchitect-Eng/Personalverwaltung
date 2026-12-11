@@ -5,7 +5,6 @@
         Registerkarte „Abteilungen“. DataContext ist das passende ViewModel aus dem MainViewModel.
         Gemeinsames Raster aller Registerkarten (Kapitel 9):
         links Filter und Liste, rechts Formular, unten Buttons und Statuszeile.
-        Spalten der Liste und Formularfelder folgen mit Ticket #14.
     -->
     <Grid Margin="8">
         <Grid.RowDefinitions>
@@ -25,12 +24,23 @@
                       SelectedItem="{Binding Ausgewaehlt}"
                       AutoGenerateColumns="False"
                       IsReadOnly="True"
-                      SelectionMode="Single" />
+                      SelectionMode="Single">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*" />
+                    <DataGridTextColumn Header="Anzahl Mitarbeiter" Binding="{Binding AnzahlMitarbeiter}" Width="Auto" />
+                </DataGrid.Columns>
+            </DataGrid>
         </DockPanel>
 
         <!-- Rechts: Formular für den ausgewählten Datensatz. -->
         <GroupBox Grid.Row="0" Grid.Column="1" Header="Abteilung">
-            <StackPanel Margin="8" />
+            <StackPanel Margin="8">
+                <!-- Bindet an die Kopie im ViewModel; die Liste ändert sich erst nach dem Speichern.
+                     UpdateSourceTrigger=PropertyChanged: Speichern wird schon beim Tippen aktiv. -->
+                <Label Content="_Name:" Target="{Binding ElementName=NameFeld}" Padding="0,0,0,3" />
+                <TextBox x:Name="NameFeld" MaxLength="100"
+                         Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+            </StackPanel>
         </GroupBox>
 
         <!-- Unten: Buttons, gebunden an die Befehle im ViewModel (kein Click-Ereignis im Code-Behind). -->
@@ -38,7 +48,11 @@
             <Button Style="{StaticResource Aktionsbutton}" Content="Neu" Command="{Binding NeuCommand}" />
             <Button Style="{StaticResource Aktionsbutton}" Content="Speichern" Command="{Binding SpeichernCommand}" />
             <Button Style="{StaticResource Aktionsbutton}" Content="Abbrechen" Command="{Binding AbbrechenCommand}" />
-            <Button Style="{StaticResource Aktionsbutton}" Content="Löschen" Command="{Binding LoeschenCommand}" />
+            <!-- Löschen ist bei einer Abteilung mit Mitarbeitern deaktiviert (US-05).
+                 ShowOnDisabled: Der Tooltip erscheint auch am deaktivierten Button und nennt den Grund. -->
+            <Button Style="{StaticResource Aktionsbutton}" Content="Löschen" Command="{Binding LoeschenCommand}"
+                    ToolTip="Gelöscht werden kann nur eine ausgewählte Abteilung ohne Mitarbeiter."
+                    ToolTipService.ShowOnDisabled="True" />
         </StackPanel>
 
         <!-- Statuszeile für Erfolgs- und Fehlermeldungen. -->
