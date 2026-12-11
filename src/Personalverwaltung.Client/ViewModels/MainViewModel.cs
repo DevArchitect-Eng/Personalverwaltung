@@ -18,6 +18,17 @@ public class MainViewModel : ViewModelBase
         MitarbeiterVM = new MitarbeiterViewModel(api);
         AbteilungenVM = new AbteilungenViewModel(api);
         UrlaubVM = new UrlaubViewModel(api);
+
+        // Ändert sich eine Abteilung, lädt die Mitarbeiter-Registerkarte ihre Abteilungen neu,
+        // damit z. B. eine neue Abteilung ohne Neustart in der Auswahlliste steht (US-05).
+        // Die beiden ViewModels kennen sich nicht; nur das MainViewModel verbindet sie.
+        AbteilungenVM.AbteilungenGeaendert += async (_, _) => await MitarbeiterVM.AbteilungenLadenAsync();
+
+        // Daten beim Start laden. Ein Konstruktor kann nicht auf das Ergebnis warten (kein await);
+        // mit "_ =" wird der Aufruf bewusst nur gestartet. Fehler fangen die Methoden selbst ab
+        // und zeigen sie in der Statuszeile, deshalb geht hier nichts verloren.
+        _ = AbteilungenVM.LadenAsync();
+        _ = MitarbeiterVM.AbteilungenLadenAsync();
     }
 
     /// <summary>ViewModel der Registerkarte „Mitarbeiter“.</summary>
