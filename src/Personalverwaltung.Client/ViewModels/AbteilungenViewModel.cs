@@ -186,9 +186,19 @@ public class AbteilungenViewModel : ViewModelBase
 
         await AusfuehrenAsync(async () =>
         {
-            // Hat die Abteilung inzwischen doch Mitarbeiter (die Anzahl in der Liste kann veraltet sein),
-            // antwortet die API mit 409; die Meldung landet über AusfuehrenAsync in der Statuszeile.
-            await _api.DeleteAbteilungAsync(abteilung.Id);
+            try
+            {
+                await _api.DeleteAbteilungAsync(abteilung.Id);
+            }
+            catch (ApiException ex) when (ex.StatusCode == 409)
+            {
+                // Die Abteilung hat inzwischen doch Mitarbeiter (die Anzahl in der Liste war veraltet).
+                // Hinweis der API anzeigen und die Liste neu laden: Danach stimmt die Anzahl,
+                // und der Löschen-Button ist deaktiviert. LadenAsync überschreibt die Meldung nicht.
+                Statusmeldung = ex.Message;
+                await LadenAsync(abteilung.Id);
+                return;
+            }
 
             if (await LadenAsync())
             {
