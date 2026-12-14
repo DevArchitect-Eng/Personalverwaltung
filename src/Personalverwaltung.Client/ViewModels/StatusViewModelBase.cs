@@ -7,6 +7,11 @@ namespace Personalverwaltung.Client.ViewModels;
 /// (<see cref="Statusmeldung"/>), die jede Meldung nach <see cref="Anzeigedauer"/> von selbst wieder leert.
 /// So bleibt z. B. eine Fehlermeldung nicht ewig stehen, sondern verschwindet nach ein paar Sekunden.
 /// </summary>
+/// <remarks>
+/// Das ViewModel muss auf dem Oberflächen-Thread erzeugt werden (so macht es App.xaml.cs mit dem
+/// MainViewModel): Der Timer gehört zum Dispatcher des erzeugenden Threads. Auf einem Thread ohne
+/// laufenden Dispatcher würde er nie auslösen, und die Meldung bliebe stehen.
+/// </remarks>
 public abstract class StatusViewModelBase : ViewModelBase
 {
     /// <summary>So lange bleibt eine Meldung in der Statuszeile stehen.</summary>
