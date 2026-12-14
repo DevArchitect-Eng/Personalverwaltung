@@ -28,15 +28,19 @@ classDiagram
     +ICommand SpeichernCommand
     +ICommand AbbrechenCommand
     +ICommand LoeschenCommand
+    +AbteilungenLadenAsync()
   }
   class AbteilungenViewModel {
     +ObservableCollection~AbteilungDto~ Abteilungen
     +AbteilungDto? Ausgewaehlt
+    +string Name
     +string Statusmeldung
     +ICommand NeuCommand
     +ICommand SpeichernCommand
     +ICommand AbbrechenCommand
     +ICommand LoeschenCommand
+    +event AbteilungenGeaendert
+    +LadenAsync(auswaehlenId) bool
   }
   class UrlaubViewModel {
     +ObservableCollection~UrlaubsantragDto~ Antraege
@@ -87,6 +91,7 @@ classDiagram
   MainViewModel o-- AbteilungenViewModel
   MainViewModel o-- UrlaubViewModel
   MitarbeiterViewModel ..> RelayCommand
+  AbteilungenViewModel ..> RelayCommand
   MitarbeiterViewModel --> IApiClient
   AbteilungenViewModel --> IApiClient
   UrlaubViewModel --> IApiClient
