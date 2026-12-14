@@ -16,14 +16,13 @@ namespace Personalverwaltung.Client.ViewModels;
 /// (der Eigenschaft <see cref="Name"/>). So verändert eine Eingabe die Liste erst nach dem
 /// Speichern, und Abbrechen kann den gespeicherten Stand einfach wieder ins Formular holen.
 /// </remarks>
-public class AbteilungenViewModel : ViewModelBase
+public class AbteilungenViewModel : StatusViewModelBase
 {
     // Zugriff auf die API; kommt vom MainViewModel.
     private readonly IApiClient _api;
 
     private AbteilungDto? _ausgewaehlt;
     private string _name = string.Empty;
-    private string _statusmeldung = string.Empty;
 
     // true, solange ein Aufruf an die API läuft. Dann sind alle Buttons deaktiviert,
     // damit z. B. ein Doppelklick auf Speichern die Abteilung nicht zweimal anlegt.
@@ -76,15 +75,6 @@ public class AbteilungenViewModel : ViewModelBase
     {
         get => _name;
         set => SetProperty(ref _name, value);
-    }
-
-    /// <summary>
-    /// Text der Statuszeile unten in der Registerkarte, z. B. eine Erfolgs- oder Fehlermeldung.
-    /// </summary>
-    public string Statusmeldung
-    {
-        get => _statusmeldung;
-        set => SetProperty(ref _statusmeldung, value);
     }
 
     /// <summary>Leert das Formular für eine neue Abteilung.</summary>
