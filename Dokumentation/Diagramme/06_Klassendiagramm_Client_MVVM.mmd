@@ -6,6 +6,10 @@ classDiagram
     #OnPropertyChanged(name)
     #SetProperty(ref field, value) bool
   }
+  class StatusViewModelBase {
+    <<abstract>>
+    +string Statusmeldung
+  }
   class RelayCommand {
     +RelayCommand(execute, canExecute)
     +Execute(param)
@@ -19,7 +23,6 @@ classDiagram
   class MitarbeiterViewModel {
     +ObservableCollection~MitarbeiterDto~ Mitarbeiter
     +MitarbeiterDto? Ausgewaehlt
-    +string Statusmeldung
     +string Suchtext
     +AbteilungDto? FilterAbteilung
     +ObservableCollection~AbteilungDto~ Abteilungen
@@ -34,7 +37,6 @@ classDiagram
     +ObservableCollection~AbteilungDto~ Abteilungen
     +AbteilungDto? Ausgewaehlt
     +string Name
-    +string Statusmeldung
     +ICommand NeuCommand
     +ICommand SpeichernCommand
     +ICommand AbbrechenCommand
@@ -45,7 +47,6 @@ classDiagram
   class UrlaubViewModel {
     +ObservableCollection~UrlaubsantragDto~ Antraege
     +UrlaubsantragDto? Ausgewaehlt
-    +string Statusmeldung
     +UrlaubsStatus? FilterStatus
     +ObservableCollection~MitarbeiterDto~ Mitarbeiter
     +ICommand NeuCommand
@@ -84,9 +85,10 @@ classDiagram
     <<View / XAML>>
   }
   ViewModelBase <|-- MainViewModel
-  ViewModelBase <|-- MitarbeiterViewModel
-  ViewModelBase <|-- AbteilungenViewModel
-  ViewModelBase <|-- UrlaubViewModel
+  ViewModelBase <|-- StatusViewModelBase
+  StatusViewModelBase <|-- MitarbeiterViewModel
+  StatusViewModelBase <|-- AbteilungenViewModel
+  StatusViewModelBase <|-- UrlaubViewModel
   MainViewModel o-- MitarbeiterViewModel
   MainViewModel o-- AbteilungenViewModel
   MainViewModel o-- UrlaubViewModel
