@@ -19,13 +19,24 @@
 
         <!-- Links: Filterfelder, darunter die Liste. -->
         <DockPanel Grid.Row="0" Grid.Column="0" Margin="0,0,8,0">
-            <!-- Filter: Status (US-07). „Alle“ steht an erster Stelle; jede Änderung lädt die Liste neu. -->
+            <!-- Filter: Status (US-07). „Alle“ steht an erster Stelle; jede Änderung lädt die Liste neu.
+                 Gesperrt, solange ein Aufruf an die API läuft (Arbeitet), damit dessen Ergebnis nicht verloren geht. -->
             <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
                 <Label Content="_Status:" Target="{Binding ElementName=StatusFeld}" />
                 <ComboBox x:Name="StatusFeld" Width="180"
                           ItemsSource="{Binding StatusFilterListe}"
                           SelectedItem="{Binding FilterStatus}"
-                          DisplayMemberPath="Text" />
+                          DisplayMemberPath="Text">
+                    <ComboBox.Style>
+                        <Style TargetType="ComboBox">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Arbeitet}" Value="True">
+                                    <Setter Property="IsEnabled" Value="False" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ComboBox.Style>
+                </ComboBox>
             </StackPanel>
             <!-- Liste (US-07). Sortiert nach Startdatum liefert sie die API, die Werktage (Mo–Fr) auch. -->
             <DataGrid ItemsSource="{Binding Antraege}"

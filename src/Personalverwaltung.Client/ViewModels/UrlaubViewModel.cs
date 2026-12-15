@@ -44,8 +44,7 @@ public class UrlaubViewModel : StatusViewModelBase
     private DateTime? _enddatum;
     private string _kommentar = string.Empty;
 
-    // true, solange ein Aufruf an die API läuft. Dann sind die Buttons gesperrt, damit z. B. ein
-    // Doppelklick auf Speichern den Antrag nicht zweimal anlegt.
+    // true, solange ein Aufruf an die API läuft (siehe Eigenschaft Arbeitet).
     private bool _arbeitet;
 
     // true, während LadenAsync die Liste neu füllt. Leeren der Liste setzt über das Binding des
@@ -105,6 +104,18 @@ public class UrlaubViewModel : StatusViewModelBase
                 FormularFuellen(value);
             }
         }
+    }
+
+    /// <summary>
+    /// true, solange ein Aufruf an die API läuft (Speichern, Löschen, Genehmigen, Ablehnen).
+    /// Dann sind die Buttons gesperrt, damit z. B. ein Doppelklick auf Speichern den Antrag nicht
+    /// zweimal anlegt. Auch der Statusfilter ist gesperrt: Ein Filterwechsel würde die Liste
+    /// währenddessen neu laden, und das Ergebnis des laufenden Aufrufs käme nicht mehr im Formular an.
+    /// </summary>
+    public bool Arbeitet
+    {
+        get => _arbeitet;
+        private set => SetProperty(ref _arbeitet, value);
     }
 
     /// <summary>Einträge der Auswahlliste „Status“: zuerst „Alle“, danach die drei Status.</summary>
@@ -486,7 +497,7 @@ public class UrlaubViewModel : StatusViewModelBase
     /// </summary>
     private async Task AusfuehrenAsync(Func<Task> aktion)
     {
-        _arbeitet = true;
+        Arbeitet = true;
         // WPF fragt CanExecute sonst erst bei der nächsten Eingabe neu ab;
         // so werden die Buttons sofort gesperrt und am Ende sofort wieder frei.
         CommandManager.InvalidateRequerySuggested();
@@ -510,7 +521,7 @@ public class UrlaubViewModel : StatusViewModelBase
         }
         finally
         {
-            _arbeitet = false;
+            Arbeitet = false;
             CommandManager.InvalidateRequerySuggested();
         }
     }
