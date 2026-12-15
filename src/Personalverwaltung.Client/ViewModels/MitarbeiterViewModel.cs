@@ -26,6 +26,13 @@ public class MitarbeiterViewModel : StatusViewModelBase
     private readonly IApiClient _api;
 
     private MitarbeiterDto? _ausgewaehlt;
+
+    // Der Mitarbeiter, zu dem das Formular gehört (null = „Neu“). Meist ist das der in der Liste
+    // Ausgewählte. Blendet ein Filter ihn aus, gibt es keine Listenauswahl mehr, das Formular
+    // gehört aber weiter zu ihm: So bleiben ungespeicherte Eingaben erhalten, und Speichern
+    // ändert ihn weiter, statt einen neuen Mitarbeiter anzulegen.
+    private MitarbeiterDto? _bearbeitet;
+
     private string _suchtext = string.Empty;
     private AbteilungDto? _filterAbteilung;
 
@@ -109,7 +116,7 @@ public class MitarbeiterViewModel : StatusViewModelBase
             if (SetProperty(ref _suchtext, value))
             {
                 // "_ =": Der Setter kann nicht warten; Fehler zeigt LadenAsync selbst in der Statuszeile.
-                _ = LadenAsync(Ausgewaehlt?.Id);
+                _ = LadenAsync(_bearbeitet?.Id);
             }
         }
     }
@@ -125,7 +132,7 @@ public class MitarbeiterViewModel : StatusViewModelBase
         {
             if (SetProperty(ref _filterAbteilung, value) && !_abteilungenWerdenGeladen)
             {
-                _ = LadenAsync(Ausgewaehlt?.Id);
+                _ = LadenAsync(_bearbeitet?.Id);
             }
         }
     }
@@ -246,7 +253,7 @@ public class MitarbeiterViewModel : StatusViewModelBase
             _abteilungenWerdenGeladen = false;
         }
 
-        await LadenAsync(Ausgewaehlt?.Id);
+        await LadenAsync(_bearbeitet?.Id);
     }
 
     /// <summary>
@@ -273,7 +280,7 @@ public class MitarbeiterViewModel : StatusViewModelBase
                 return true;
             }
 
-            var vorherId = Ausgewaehlt?.Id;
+            var vorherId = _bearbeitet?.Id;
 
             _listeWirdGefuellt = true;
             try
@@ -293,12 +300,21 @@ public class MitarbeiterViewModel : StatusViewModelBase
                 _listeWirdGefuellt = false;
             }
 
-            // Das Formular nur neu füllen, wenn danach ein anderer Mitarbeiter ausgewählt ist
-            // (bzw. keiner mehr). Ist es derselbe, bleiben die Eingaben im Formular erhalten,
-            // z. B. wenn die Liste beim Tippen im Suchfeld neu geladen wird.
-            if (Ausgewaehlt?.Id != vorherId)
+            // Das Formular nur neu füllen, wenn danach ein anderer Mitarbeiter ausgewählt ist.
+            // Ist es derselbe, bleiben die Eingaben im Formular erhalten, z. B. wenn die Liste
+            // beim Tippen im Suchfeld neu geladen wird; nur die Kopie für „Abbrechen“ wird erneuert.
+            // Ist niemand ausgewählt (Filter blendet den Mitarbeiter aus), bleibt das Formular
+            // unverändert, damit ungespeicherte Eingaben nicht verloren gehen.
+            if (Ausgewaehlt is not null)
             {
-                FormularFuellen(Ausgewaehlt);
+                if (Ausgewaehlt.Id != vorherId)
+                {
+                    FormularFuellen(Ausgewaehlt);
+                }
+                else
+                {
+                    _bearbeitet = Ausgewaehlt;
+                }
             }
             return true;
         }
@@ -325,7 +341,7 @@ public class MitarbeiterViewModel : StatusViewModelBase
     private void Abbrechen()
     {
         // Gespeicherten Stand wiederherstellen; bei „Neu“ ist das ein leeres Formular.
-        FormularFuellen(Ausgewaehlt);
+        FormularFuellen(_bearbeitet);
         Statusmeldung = "Änderungen verworfen.";
     }
 
@@ -334,6 +350,7 @@ public class MitarbeiterViewModel : StatusViewModelBase
     /// </summary>
     private void FormularFuellen(MitarbeiterDto? mitarbeiter)
     {
+        _bearbeitet = mitarbeiter;
         Vorname = mitarbeiter?.Vorname ?? string.Empty;
         Nachname = mitarbeiter?.Nachname ?? string.Empty;
         Email = mitarbeiter?.Email ?? string.Empty;
@@ -361,16 +378,16 @@ public class MitarbeiterViewModel : StatusViewModelBase
         await AusfuehrenAsync(async () =>
         {
             int id;
-            if (Ausgewaehlt is null)
+            if (_bearbeitet is null)
             {
-                // Keine Auswahl: neuen Mitarbeiter anlegen. Die API gibt ihn mit der neuen Id zurück.
+                // Kein Mitarbeiter im Formular („Neu“): neu anlegen. Die API gibt ihn mit der neuen Id zurück.
                 var neu = await _api.CreateMitarbeiterAsync(dto);
                 id = neu.Id;
             }
             else
             {
-                // Vorhandenen Mitarbeiter ändern.
-                id = Ausgewaehlt.Id;
+                // Vorhandenen Mitarbeiter ändern (auch wenn ihn der Filter gerade ausblendet).
+                id = _bearbeitet.Id;
                 await _api.UpdateMitarbeiterAsync(id, dto);
             }
 
@@ -409,7 +426,8 @@ public class MitarbeiterViewModel : StatusViewModelBase
             // Die API löscht die Urlaubsanträge des Mitarbeiters mit (CASCADE, US-04).
             await _api.DeleteMitarbeiterAsync(mitarbeiter.Id);
 
-            // Liste neu laden (US-04); danach gibt es keine Auswahl, das Formular ist leer.
+            // Formular leeren (der Mitarbeiter gibt es nicht mehr) und Liste neu laden (US-04).
+            FormularFuellen(null);
             if (await LadenAsync())
             {
                 Statusmeldung = $"Mitarbeiter „{mitarbeiter.Vorname} {mitarbeiter.Nachname}“ wurde gelöscht.";
