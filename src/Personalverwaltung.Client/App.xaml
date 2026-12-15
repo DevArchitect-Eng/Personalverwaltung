@@ -13,5 +13,19 @@
             <Setter Property="Padding" Value="8,3" />
             <Setter Property="Margin" Value="0,0,8,0" />
         </Style>
+
+        <!--
+            Text der Statuszeile in den drei Registerkarten. Ist die Meldung ein Fehler
+            (StatusIstFehler im ViewModel), erscheint sie dunkelrot und fett, sonst normal.
+            Fett zusätzlich zur Farbe, damit der Fehler auch ohne Farbwahrnehmung auffällt.
+        -->
+        <Style x:Key="Statustext" TargetType="TextBlock">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding StatusIstFehler}" Value="True">
+                    <Setter Property="Foreground" Value="#B00020" />
+                    <Setter Property="FontWeight" Value="SemiBold" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
     </Application.Resources>
 </Application>

@@ -113,8 +113,8 @@ public class AbteilungenViewModel : StatusViewModelBase
         }
         catch (ApiException ex)
         {
-            // Z. B. API nicht gestartet: Meldung anzeigen statt abstürzen.
-            Statusmeldung = ex.Message;
+            // Z. B. API nicht gestartet (TF-17): Meldung anzeigen statt abstürzen.
+            ZeigeFehler(ex.Message);
             return false;
         }
     }
@@ -171,8 +171,13 @@ public class AbteilungenViewModel : StatusViewModelBase
             return;
         }
 
-        // Die Sicherheitsabfrage vor dem Löschen kommt mit Ticket #15.
         var abteilung = Ausgewaehlt;
+
+        // Sicherheitsabfrage (TF-18): Bei „Nein“ passiert nichts, auch kein Aufruf der API.
+        if (!LoeschenBestaetigen($"die Abteilung „{abteilung.Name}“"))
+        {
+            return;
+        }
 
         await AusfuehrenAsync(async () =>
         {
@@ -185,7 +190,7 @@ public class AbteilungenViewModel : StatusViewModelBase
                 // Die Abteilung hat inzwischen doch Mitarbeiter (die Anzahl in der Liste war veraltet).
                 // Hinweis der API anzeigen und die Liste neu laden: Danach stimmt die Anzahl,
                 // und der Löschen-Button ist deaktiviert. LadenAsync überschreibt die Meldung nicht.
-                Statusmeldung = ex.Message;
+                ZeigeFehler(ex.Message);
                 await LadenAsync(abteilung.Id);
                 return;
             }
@@ -200,7 +205,8 @@ public class AbteilungenViewModel : StatusViewModelBase
 
     /// <summary>
     /// Führt einen Aufruf an die API aus: sperrt solange die Buttons und schreibt einen Fehler
-    /// (z. B. 409 „Eine Abteilung mit dem Namen ... gibt es bereits.“) in die Statuszeile.
+    /// (z. B. 409 „Eine Abteilung mit dem Namen ... gibt es bereits.“) rot in die Statuszeile.
+    /// Bei 404 (die Abteilung wurde inzwischen gelöscht) wird außerdem die Liste neu geladen.
     /// </summary>
     private async Task AusfuehrenAsync(Func<Task> aktion)
     {
@@ -214,7 +220,17 @@ public class AbteilungenViewModel : StatusViewModelBase
         }
         catch (ApiException ex)
         {
-            Statusmeldung = ex.Message;
+            ZeigeFehler(ex.Message);
+
+            if (ex.StatusCode == 404)
+            {
+                // Die Abteilung gibt es nicht mehr: Liste neu laden, damit sie verschwindet
+                // (das leert über die Auswahl auch das Formular), und die Auswahllisten
+                // der Mitarbeiter-Registerkarte aktualisieren. LadenAsync lässt die
+                // Fehlermeldung stehen, solange das Laden gelingt.
+                await LadenAsync();
+                AbteilungenGeaendert?.Invoke(this, EventArgs.Empty);
+            }
         }
         finally
         {
