@@ -24,10 +24,16 @@ public class MainViewModel : ViewModelBase
         // Die beiden ViewModels kennen sich nicht; nur das MainViewModel verbindet sie.
         AbteilungenVM.AbteilungenGeaendert += async (_, _) => await MitarbeiterVM.AbteilungenLadenAsync();
 
+        // Umgekehrt ändert ein neuer oder gelöschter Mitarbeiter die Anzahl Mitarbeiter je Abteilung.
+        // Die Abteilungsliste wird deshalb neu geladen; die dort ausgewählte Abteilung bleibt ausgewählt.
+        MitarbeiterVM.MitarbeiterGeaendert += async (_, _) =>
+            await AbteilungenVM.LadenAsync(AbteilungenVM.Ausgewaehlt?.Id);
+
         // Daten beim Start laden. Ein Konstruktor kann nicht auf das Ergebnis warten (kein await);
         // mit "_ =" wird der Aufruf bewusst nur gestartet. Fehler fangen die Methoden selbst ab
         // und zeigen sie in der Statuszeile, deshalb geht hier nichts verloren.
         _ = AbteilungenVM.LadenAsync();
+        // Lädt die Abteilungen für die Auswahllisten und danach die Mitarbeiterliste (US-01).
         _ = MitarbeiterVM.AbteilungenLadenAsync();
     }
 

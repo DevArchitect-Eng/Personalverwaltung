@@ -5,7 +5,6 @@
         Registerkarte „Mitarbeiter“. DataContext ist das passende ViewModel aus dem MainViewModel.
         Gemeinsames Raster aller Registerkarten (Kapitel 9):
         links Filter und Liste, rechts Formular, unten Buttons und Statuszeile.
-        Spalten der Liste und Formularfelder folgen mit Ticket #13.
     -->
     <Grid Margin="8">
         <Grid.RowDefinitions>
@@ -20,27 +19,70 @@
 
         <!-- Links: Filterfelder, darunter die Liste. -->
         <DockPanel Grid.Row="0" Grid.Column="0" Margin="0,0,8,0">
-            <!-- Filter: Suchtext und Abteilung. -->
+            <!-- Filter: Suchtext und Abteilung (US-06). Jede Änderung lädt die Liste neu.
+                 UpdateSourceTrigger=PropertyChanged: Der Suchtext wirkt schon beim Tippen. -->
             <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
-                <Label Content="Suche:" Target="{Binding ElementName=SuchtextFeld}" />
+                <Label Content="_Suche:" Target="{Binding ElementName=SuchtextFeld}" />
                 <TextBox x:Name="SuchtextFeld" Width="180" VerticalContentAlignment="Center"
                          Text="{Binding Suchtext, UpdateSourceTrigger=PropertyChanged}" />
-                <Label Content="Abteilung:" Target="{Binding ElementName=AbteilungFeld}" Margin="8,0,0,0" />
-                <ComboBox x:Name="AbteilungFeld" Width="180"
-                          ItemsSource="{Binding Abteilungen}"
+                <Label Content="A_bteilung:" Target="{Binding ElementName=FilterAbteilungFeld}" Margin="8,0,0,0" />
+                <!-- Eigene Liste mit dem Eintrag „Alle“ an erster Stelle. -->
+                <ComboBox x:Name="FilterAbteilungFeld" Width="180"
+                          ItemsSource="{Binding FilterAbteilungen}"
                           SelectedItem="{Binding FilterAbteilung}"
                           DisplayMemberPath="Name" />
             </StackPanel>
+            <!-- Liste (US-01). Die Sortierung nach Nachname liefert die API. -->
             <DataGrid ItemsSource="{Binding Mitarbeiter}"
                       SelectedItem="{Binding Ausgewaehlt}"
                       AutoGenerateColumns="False"
                       IsReadOnly="True"
-                      SelectionMode="Single" />
+                      SelectionMode="Single">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Nachname" Binding="{Binding Nachname}" Width="*" />
+                    <DataGridTextColumn Header="Vorname" Binding="{Binding Vorname}" Width="*" />
+                    <DataGridTextColumn Header="E-Mail" Binding="{Binding Email}" Width="1.5*" />
+                    <DataGridTextColumn Header="Position" Binding="{Binding Position}" Width="*" />
+                    <DataGridTextColumn Header="Abteilung" Binding="{Binding AbteilungName}" Width="*" />
+                    <!-- Datumsformat dd-MM-yyyy (siehe App.xaml.cs, KulturEinstellen). -->
+                    <DataGridTextColumn Header="Eintritt" Binding="{Binding Eintrittsdatum, StringFormat=dd-MM-yyyy}" Width="Auto" />
+                </DataGrid.Columns>
+            </DataGrid>
         </DockPanel>
 
         <!-- Rechts: Formular für den ausgewählten Datensatz. -->
         <GroupBox Grid.Row="0" Grid.Column="1" Header="Mitarbeiter">
-            <StackPanel Margin="8" />
+            <!-- Alle Felder binden an die Kopie im ViewModel; die Liste ändert sich erst nach dem Speichern.
+                 MaxLength wie in der Datenbank (Kapitel 6). Pflichtfelder prüft die API (Antwort 400). -->
+            <StackPanel Margin="8">
+                <Label Content="_Vorname:" Target="{Binding ElementName=VornameFeld}" Padding="0,0,0,3" />
+                <TextBox x:Name="VornameFeld" MaxLength="50"
+                         Text="{Binding Vorname, UpdateSourceTrigger=PropertyChanged}" />
+
+                <Label Content="_Nachname:" Target="{Binding ElementName=NachnameFeld}" Padding="0,8,0,3" />
+                <TextBox x:Name="NachnameFeld" MaxLength="50"
+                         Text="{Binding Nachname, UpdateSourceTrigger=PropertyChanged}" />
+
+                <Label Content="_E-Mail:" Target="{Binding ElementName=EmailFeld}" Padding="0,8,0,3" />
+                <TextBox x:Name="EmailFeld" MaxLength="100"
+                         Text="{Binding Email, UpdateSourceTrigger=PropertyChanged}" />
+
+                <Label Content="_Position:" Target="{Binding ElementName=PositionFeld}" Padding="0,8,0,3" />
+                <TextBox x:Name="PositionFeld" MaxLength="100"
+                         Text="{Binding Position, UpdateSourceTrigger=PropertyChanged}" />
+
+                <!-- Auswahlliste (US-02): angezeigt wird der Name, gespeichert die Id der Abteilung. -->
+                <Label Content="Abtei_lung:" Target="{Binding ElementName=AbteilungFeld}" Padding="0,8,0,3" />
+                <ComboBox x:Name="AbteilungFeld"
+                          ItemsSource="{Binding Abteilungen}"
+                          DisplayMemberPath="Name"
+                          SelectedValuePath="Id"
+                          SelectedValue="{Binding AbteilungId}" />
+
+                <!-- DatePicker zeigt und liest das Datum im Format dd-MM-yyyy (Kultur aus App.xaml.cs). -->
+                <Label Content="Ein_trittsdatum:" Target="{Binding ElementName=EintrittsdatumFeld}" Padding="0,8,0,3" />
+                <DatePicker x:Name="EintrittsdatumFeld" SelectedDate="{Binding Eintrittsdatum}" />
+            </StackPanel>
         </GroupBox>
 
         <!-- Unten: Buttons, gebunden an die Befehle im ViewModel (kein Click-Ereignis im Code-Behind). -->
@@ -48,7 +90,10 @@
             <Button Style="{StaticResource Aktionsbutton}" Content="Neu" Command="{Binding NeuCommand}" />
             <Button Style="{StaticResource Aktionsbutton}" Content="Speichern" Command="{Binding SpeichernCommand}" />
             <Button Style="{StaticResource Aktionsbutton}" Content="Abbrechen" Command="{Binding AbbrechenCommand}" />
-            <Button Style="{StaticResource Aktionsbutton}" Content="Löschen" Command="{Binding LoeschenCommand}" />
+            <!-- Löschen ist nur bei einem ausgewählten Mitarbeiter aktiv (US-04). -->
+            <Button Style="{StaticResource Aktionsbutton}" Content="Löschen" Command="{Binding LoeschenCommand}"
+                    ToolTip="Löscht den ausgewählten Mitarbeiter samt seiner Urlaubsanträge."
+                    ToolTipService.ShowOnDisabled="True" />
         </StackPanel>
 
         <!-- Statuszeile für Erfolgs- und Fehlermeldungen. -->
