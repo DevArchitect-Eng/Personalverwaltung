@@ -257,7 +257,14 @@ public class ApiClient : IApiClient
         var feldfehler = problem?.Errors ?? new Dictionary<string, string[]>();
 
         string meldung;
-        if (feldfehler.Count > 0)
+        if (statusCode == 404)
+        {
+            // 404: Der Datensatz wurde inzwischen gelöscht (z. B. von einem anderen Benutzer).
+            // Der Text der API ("Es gibt keinen Mitarbeiter mit der Id 7.") hilft dem Benutzer nicht,
+            // deshalb eine einheitliche Meldung mit dem nächsten Schritt.
+            meldung = "Der Datensatz existiert nicht mehr. Bitte die Liste neu laden.";
+        }
+        else if (feldfehler.Count > 0)
         {
             // 400 mit Feldfehlern: alle Meldungen untereinander, z. B.
             // "Der Nachname ist ein Pflichtfeld." und "Die E-Mail hat kein gültiges Format.".
@@ -266,7 +273,7 @@ public class ApiClient : IApiClient
         }
         else if (!string.IsNullOrWhiteSpace(problem?.Detail))
         {
-            // 404 und 409: Der deutsche Text der API steht in "detail".
+            // 409 (und alle übrigen Fehler): Der deutsche Text der API steht in "detail".
             meldung = problem.Detail;
         }
         else
