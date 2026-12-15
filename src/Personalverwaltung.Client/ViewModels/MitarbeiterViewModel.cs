@@ -45,6 +45,10 @@ public class MitarbeiterViewModel : StatusViewModelBase
     // über das Binding die Filter-Auswahl zurück; das soll die Liste nicht jedes Mal neu laden.
     private bool _abteilungenWerdenGeladen;
 
+    // true, während LadenAsync die Mitarbeiterliste neu füllt. Leeren der Liste setzt über das
+    // Binding des DataGrids die Auswahl auf null; das soll das Formular nicht leeren.
+    private bool _listeWirdGefuellt;
+
     // Zählt jede Anfrage der Mitarbeiterliste. Beim Tippen im Suchfeld laufen mehrere Anfragen
     // kurz nacheinander; kommt eine ältere Antwort erst nach einer neueren an, wird sie verworfen.
     // Sonst könnte die Liste am Ende zu einem veralteten Suchtext passen.
@@ -78,19 +82,15 @@ public class MitarbeiterViewModel : StatusViewModelBase
 
     /// <summary>
     /// Der in der Liste ausgewählte Mitarbeiter oder <c>null</c> (keine Auswahl bzw. „Neu“).
-    /// Die Auswahl eines anderen Mitarbeiters füllt das Formular mit seinen Daten.
+    /// Wählt der Benutzer einen Mitarbeiter in der Liste aus, füllt das Formular mit seinen Daten.
+    /// Beim Neuladen der Liste entscheidet LadenAsync selbst, ob das Formular neu gefüllt wird.
     /// </summary>
     public MitarbeiterDto? Ausgewaehlt
     {
         get => _ausgewaehlt;
         set
         {
-            var vorher = _ausgewaehlt;
-            // Nach jedem Neuladen der Liste sind es neue Objekte, auch für denselben Mitarbeiter.
-            // Das Formular wird deshalb nur gefüllt, wenn wirklich ein anderer Mitarbeiter (andere Id)
-            // ausgewählt wurde. So gehen Eingaben nicht verloren, wenn die Liste z. B. wegen einer
-            // Filteränderung neu geladen wird.
-            if (SetProperty(ref _ausgewaehlt, value) && value?.Id != vorher?.Id)
+            if (SetProperty(ref _ausgewaehlt, value) && !_listeWirdGefuellt)
             {
                 FormularFuellen(value);
             }
@@ -235,7 +235,8 @@ public class MitarbeiterViewModel : StatusViewModelBase
             // Auswahl über die Id wiederherstellen (es sind neue Objekte).
             // Gibt es die Abteilung im Filter nicht mehr, steht der Filter wieder auf „Alle“.
             FilterAbteilung = FilterAbteilungen.FirstOrDefault(a => a.Id == filterId) ?? FilterAbteilungen[0];
-            AbteilungId = formularAbteilungId;
+            // Wurde die Abteilung inzwischen gelöscht, ist im Formular keine mehr gewählt.
+            AbteilungId = Abteilungen.Any(a => a.Id == formularAbteilungId) ? formularAbteilungId : null;
             // Auch bei unverändertem Wert melden, damit die ComboBox im Formular den Eintrag
             // in der neu gefüllten Liste wieder auswählt.
             OnPropertyChanged(nameof(AbteilungId));
@@ -272,19 +273,42 @@ public class MitarbeiterViewModel : StatusViewModelBase
                 return true;
             }
 
-            Mitarbeiter.Clear();
-            foreach (var m in mitarbeiter)
+            var vorherId = Ausgewaehlt?.Id;
+
+            _listeWirdGefuellt = true;
+            try
             {
-                Mitarbeiter.Add(m);
+                Mitarbeiter.Clear();
+                foreach (var m in mitarbeiter)
+                {
+                    Mitarbeiter.Add(m);
+                }
+
+                // Auswahl über die Id suchen (es sind neue Objekte). Ist der Mitarbeiter durch den
+                // Filter ausgeblendet, gibt es danach keine Auswahl.
+                Ausgewaehlt = Mitarbeiter.FirstOrDefault(m => m.Id == auswaehlenId);
+            }
+            finally
+            {
+                _listeWirdGefuellt = false;
             }
 
-            // Auswahl über die Id suchen. Ist der Mitarbeiter durch den Filter ausgeblendet,
-            // gibt es danach keine Auswahl (das Formular wird dann geleert).
-            Ausgewaehlt = Mitarbeiter.FirstOrDefault(m => m.Id == auswaehlenId);
+            // Das Formular nur neu füllen, wenn danach ein anderer Mitarbeiter ausgewählt ist
+            // (bzw. keiner mehr). Ist es derselbe, bleiben die Eingaben im Formular erhalten,
+            // z. B. wenn die Liste beim Tippen im Suchfeld neu geladen wird.
+            if (Ausgewaehlt?.Id != vorherId)
+            {
+                FormularFuellen(Ausgewaehlt);
+            }
             return true;
         }
         catch (ApiException ex)
         {
+            if (nummer != _ladeNummer)
+            {
+                // Fehler einer veralteten Anfrage: Die neuere zählt, keine Meldung.
+                return true;
+            }
             Statusmeldung = ex.Message;
             return false;
         }
