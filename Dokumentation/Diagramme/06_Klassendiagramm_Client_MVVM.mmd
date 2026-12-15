@@ -25,12 +25,19 @@ classDiagram
     +MitarbeiterDto? Ausgewaehlt
     +string Suchtext
     +AbteilungDto? FilterAbteilung
+    +ObservableCollection~AbteilungDto~ FilterAbteilungen
     +ObservableCollection~AbteilungDto~ Abteilungen
-    +ICommand LadenCommand
+    +string Vorname
+    +string Nachname
+    +string Email
+    +string Position
+    +int? AbteilungId
+    +DateTime? Eintrittsdatum
     +ICommand NeuCommand
     +ICommand SpeichernCommand
     +ICommand AbbrechenCommand
     +ICommand LoeschenCommand
+    +event MitarbeiterGeaendert
     +AbteilungenLadenAsync()
   }
   class AbteilungenViewModel {
