@@ -17,7 +17,9 @@
         <TabItem Header="Abteilungen">
             <views:AbteilungenView DataContext="{Binding AbteilungenVM}" />
         </TabItem>
-        <TabItem Header="Urlaubsanträge">
+        <!-- IsSelected meldet dem ViewModel den Wechsel auf diese Registerkarte; es lädt dann
+             Mitarbeiter und Anträge neu (Änderungen aus der Registerkarte „Mitarbeiter“). -->
+        <TabItem Header="Urlaubsanträge" IsSelected="{Binding UrlaubVM.RegisterkarteAktiv, Mode=TwoWay}">
             <views:UrlaubView DataContext="{Binding UrlaubVM}" />
         </TabItem>
     </TabControl>
