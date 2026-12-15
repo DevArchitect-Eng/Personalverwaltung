@@ -57,14 +57,28 @@ classDiagram
   class UrlaubViewModel {
     +ObservableCollection~UrlaubsantragDto~ Antraege
     +UrlaubsantragDto? Ausgewaehlt
-    +UrlaubsStatus? FilterStatus
+    +IReadOnlyList~StatusFilter~ StatusFilterListe
+    +StatusFilter FilterStatus
     +ObservableCollection~MitarbeiterDto~ Mitarbeiter
+    +bool RegisterkarteAktiv
+    +int? MitarbeiterId
+    +DateTime? Startdatum
+    +DateTime? Enddatum
+    +string Kommentar
+    +bool MitarbeiterWaehlbar
+    +bool IstBearbeitbar
+    +bool Arbeitet
     +ICommand NeuCommand
     +ICommand SpeichernCommand
     +ICommand AbbrechenCommand
     +ICommand LoeschenCommand
     +ICommand GenehmigenCommand
     +ICommand AblehnenCommand
+  }
+  class StatusFilter {
+    <<record>>
+    +string Text
+    +UrlaubsStatus? Status
   }
   class IApiClient {
     <<interface>>
@@ -104,6 +118,8 @@ classDiagram
   MainViewModel o-- UrlaubViewModel
   MitarbeiterViewModel ..> RelayCommand
   AbteilungenViewModel ..> RelayCommand
+  UrlaubViewModel ..> RelayCommand
+  UrlaubViewModel *-- StatusFilter
   MitarbeiterViewModel --> IApiClient
   AbteilungenViewModel --> IApiClient
   UrlaubViewModel --> IApiClient

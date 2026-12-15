@@ -5,7 +5,6 @@
         Registerkarte „Urlaubsanträge“. DataContext ist das passende ViewModel aus dem MainViewModel.
         Gemeinsames Raster aller Registerkarten (Kapitel 9):
         links Filter und Liste, rechts Formular, unten Buttons und Statuszeile.
-        Spalten der Liste und Formularfelder folgen mit Ticket #16.
     -->
     <Grid Margin="8">
         <Grid.RowDefinitions>
@@ -20,21 +19,86 @@
 
         <!-- Links: Filterfelder, darunter die Liste. -->
         <DockPanel Grid.Row="0" Grid.Column="0" Margin="0,0,8,0">
-            <!-- Filter: Status. Die Auswahlmöglichkeiten (mit „Alle“) folgen mit Ticket #16. -->
+            <!-- Filter: Status (US-07). „Alle“ steht an erster Stelle; jede Änderung lädt die Liste neu.
+                 Gesperrt, solange ein Aufruf an die API läuft (Arbeitet), damit dessen Ergebnis nicht verloren geht. -->
             <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
-                <Label Content="Status:" Target="{Binding ElementName=StatusFeld}" />
-                <ComboBox x:Name="StatusFeld" Width="180" SelectedItem="{Binding FilterStatus}" />
+                <Label Content="_Status:" Target="{Binding ElementName=StatusFeld}" />
+                <ComboBox x:Name="StatusFeld" Width="180"
+                          ItemsSource="{Binding StatusFilterListe}"
+                          SelectedItem="{Binding FilterStatus}"
+                          DisplayMemberPath="Text">
+                    <ComboBox.Style>
+                        <Style TargetType="ComboBox">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Arbeitet}" Value="True">
+                                    <Setter Property="IsEnabled" Value="False" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ComboBox.Style>
+                </ComboBox>
             </StackPanel>
+            <!-- Liste (US-07). Sortiert nach Startdatum liefert sie die API, die Werktage (Mo–Fr) auch. -->
             <DataGrid ItemsSource="{Binding Antraege}"
                       SelectedItem="{Binding Ausgewaehlt}"
                       AutoGenerateColumns="False"
                       IsReadOnly="True"
-                      SelectionMode="Single" />
+                      SelectionMode="Single">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Mitarbeiter" Binding="{Binding MitarbeiterName}" Width="*" />
+                    <!-- Datumsformat dd-MM-yyyy (siehe App.xaml.cs, KulturEinstellen). -->
+                    <DataGridTextColumn Header="Von" Binding="{Binding Startdatum, StringFormat=dd-MM-yyyy}" Width="Auto" />
+                    <DataGridTextColumn Header="Bis" Binding="{Binding Enddatum, StringFormat=dd-MM-yyyy}" Width="Auto" />
+                    <DataGridTextColumn Header="Werktage" Binding="{Binding Werktage}" Width="Auto" />
+                    <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="Auto" />
+                </DataGrid.Columns>
+            </DataGrid>
         </DockPanel>
 
         <!-- Rechts: Formular für den ausgewählten Datensatz. -->
         <GroupBox Grid.Row="0" Grid.Column="1" Header="Urlaubsantrag">
-            <StackPanel Margin="8" />
+            <!-- Alle Felder binden an die Kopie im ViewModel; die Liste ändert sich erst nach dem Speichern.
+                 Pflichtfelder und Zeitraum prüft die API (400/409), die Meldung steht dann in der Statuszeile. -->
+            <StackPanel Margin="8">
+                <!-- Auswahlliste: angezeigt wird „Nachname, Vorname“, gespeichert die Id des Mitarbeiters.
+                     Nur bei einem neuen Antrag wählbar; danach steht der Mitarbeiter fest. -->
+                <Label Content="_Mitarbeiter:" Target="{Binding ElementName=MitarbeiterFeld}" Padding="0,0,0,3" />
+                <ComboBox x:Name="MitarbeiterFeld"
+                          ItemsSource="{Binding Mitarbeiter}"
+                          SelectedValuePath="Id"
+                          SelectedValue="{Binding MitarbeiterId}"
+                          IsEnabled="{Binding MitarbeiterWaehlbar}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock>
+                                <TextBlock.Text>
+                                    <MultiBinding StringFormat="{}{0}, {1}">
+                                        <Binding Path="Nachname" />
+                                        <Binding Path="Vorname" />
+                                    </MultiBinding>
+                                </TextBlock.Text>
+                            </TextBlock>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+
+                <!-- Von, Bis und Kommentar sind nur änderbar, solange der Antrag beantragt ist (IstBearbeitbar).
+                     DatePicker zeigen und lesen das Datum im Format dd-MM-yyyy (Kultur aus App.xaml.cs). -->
+                <Label Content="_Von:" Target="{Binding ElementName=StartdatumFeld}" Padding="0,8,0,3" />
+                <DatePicker x:Name="StartdatumFeld" SelectedDate="{Binding Startdatum}"
+                            IsEnabled="{Binding IstBearbeitbar}" />
+
+                <Label Content="_Bis:" Target="{Binding ElementName=EnddatumFeld}" Padding="0,8,0,3" />
+                <DatePicker x:Name="EnddatumFeld" SelectedDate="{Binding Enddatum}"
+                            IsEnabled="{Binding IstBearbeitbar}" />
+
+                <!-- MaxLength wie in der Datenbank (Kapitel 6). -->
+                <Label Content="_Kommentar:" Target="{Binding ElementName=KommentarFeld}" Padding="0,8,0,3" />
+                <TextBox x:Name="KommentarFeld" MaxLength="250"
+                         TextWrapping="Wrap" AcceptsReturn="False" MinHeight="60"
+                         Text="{Binding Kommentar, UpdateSourceTrigger=PropertyChanged}"
+                         IsEnabled="{Binding IstBearbeitbar}" />
+            </StackPanel>
         </GroupBox>
 
         <!-- Unten: Buttons, gebunden an die Befehle im ViewModel (kein Click-Ereignis im Code-Behind). -->
@@ -42,10 +106,17 @@
             <Button Style="{StaticResource Aktionsbutton}" Content="Neu" Command="{Binding NeuCommand}" />
             <Button Style="{StaticResource Aktionsbutton}" Content="Speichern" Command="{Binding SpeichernCommand}" />
             <Button Style="{StaticResource Aktionsbutton}" Content="Abbrechen" Command="{Binding AbbrechenCommand}" />
-            <Button Style="{StaticResource Aktionsbutton}" Content="Löschen" Command="{Binding LoeschenCommand}" />
-            <!-- Nur in dieser Registerkarte: Statuswechsel eines beantragten Antrags. -->
-            <Button Style="{StaticResource Aktionsbutton}" Content="Genehmigen" Command="{Binding GenehmigenCommand}" />
-            <Button Style="{StaticResource Aktionsbutton}" Content="Ablehnen" Command="{Binding AblehnenCommand}" />
+            <!-- Löschen ist in jedem Status möglich, braucht aber einen ausgewählten Antrag. -->
+            <Button Style="{StaticResource Aktionsbutton}" Content="Löschen" Command="{Binding LoeschenCommand}"
+                    ToolTip="Löscht den ausgewählten Antrag, egal in welchem Status."
+                    ToolTipService.ShowOnDisabled="True" />
+            <!-- Nur in dieser Registerkarte: Statuswechsel, nur aktiv bei einem Antrag im Status „Beantragt“. -->
+            <Button Style="{StaticResource Aktionsbutton}" Content="Genehmigen" Command="{Binding GenehmigenCommand}"
+                    ToolTip="Nur für Anträge im Status „Beantragt“."
+                    ToolTipService.ShowOnDisabled="True" />
+            <Button Style="{StaticResource Aktionsbutton}" Content="Ablehnen" Command="{Binding AblehnenCommand}"
+                    ToolTip="Nur für Anträge im Status „Beantragt“."
+                    ToolTipService.ShowOnDisabled="True" />
         </StackPanel>
 
         <!-- Statuszeile für Erfolgs- und Fehlermeldungen. -->
