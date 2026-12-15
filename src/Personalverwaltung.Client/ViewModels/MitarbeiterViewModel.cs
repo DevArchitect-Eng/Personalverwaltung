@@ -464,10 +464,12 @@ public class MitarbeiterViewModel : StatusViewModelBase
 
             if (ex.StatusCode == 404)
             {
-                // Den Mitarbeiter gibt es nicht mehr: Formular leeren (sonst würde ein weiteres
-                // Speichern wieder 404 liefern) und Liste neu laden, damit er verschwindet.
+                // Den Mitarbeiter gibt es nicht mehr: Er gehört nicht mehr zum Formular (sonst würde
+                // ein weiteres Speichern wieder 404 liefern). Die eingetippten Werte bleiben aber
+                // stehen, damit sie nicht verloren gehen; Speichern legt jetzt einen neuen Mitarbeiter an.
+                // Danach Liste neu laden, damit der gelöschte verschwindet.
                 // LadenAsync lässt die Fehlermeldung stehen, solange das Laden gelingt.
-                FormularFuellen(null);
+                _bearbeitet = null;
                 await LadenAsync();
                 MitarbeiterGeaendert?.Invoke(this, EventArgs.Empty);
             }

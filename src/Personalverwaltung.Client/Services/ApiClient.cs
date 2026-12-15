@@ -257,11 +257,14 @@ public class ApiClient : IApiClient
         var feldfehler = problem?.Errors ?? new Dictionary<string, string[]>();
 
         string meldung;
-        if (statusCode == 404)
+        if (statusCode == 404 && antwort.RequestMessage?.Method != HttpMethod.Post)
         {
-            // 404: Der Datensatz wurde inzwischen gelöscht (z. B. von einem anderen Benutzer).
-            // Der Text der API ("Es gibt keinen Mitarbeiter mit der Id 7.") hilft dem Benutzer nicht,
+            // 404 beim Ändern, Löschen, Genehmigen oder Ablehnen: Der Datensatz wurde inzwischen
+            // gelöscht (z. B. von einem anderen Benutzer). Der Text der API
+            // ("Es gibt keinen Urlaubsantrag mit der Id 7.") hilft dem Benutzer nicht,
             // deshalb eine einheitliche Meldung mit dem nächsten Schritt.
+            // Bei POST (z. B. Urlaubsantrag für einen gelöschten Mitarbeiter) bleibt der Text der API,
+            // weil er sagt, welcher Datensatz fehlt.
             meldung = "Der Datensatz existiert nicht mehr. Bitte die Liste neu laden.";
         }
         else if (feldfehler.Count > 0)
