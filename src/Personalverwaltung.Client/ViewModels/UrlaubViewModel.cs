@@ -257,6 +257,14 @@ public class UrlaubViewModel : StatusViewModelBase
         // Liste wieder auswählt.
         OnPropertyChanged(nameof(MitarbeiterId));
 
+        // Wurde der Mitarbeiter des bearbeiteten Antrags gelöscht, hat die API seine Anträge mitgelöscht
+        // (CASCADE). Das Formular gehört dann zu keinem Antrag mehr; sonst liefe Speichern auf 404.
+        if (_bearbeitet is not null && Mitarbeiter.All(m => m.Id != _bearbeitet.MitarbeiterId))
+        {
+            FormularFuellen(null);
+            Statusmeldung = "Der bearbeitete Urlaubsantrag wurde mit seinem Mitarbeiter gelöscht.";
+        }
+
         await LadenAsync(_bearbeitet?.Id);
     }
 
@@ -300,13 +308,14 @@ public class UrlaubViewModel : StatusViewModelBase
                 _listeWirdGefuellt = false;
             }
 
-            // Das Formular nur neu füllen, wenn danach ein anderer Antrag ausgewählt ist. Ist es
-            // derselbe, bleiben die Eingaben im Formular erhalten; nur die Kopie für „Abbrechen“
-            // wird erneuert. Ist keiner ausgewählt (Filter blendet ihn aus), bleibt das Formular
-            // unverändert, damit ungespeicherte Eingaben nicht verloren gehen.
+            // Das Formular nur neu füllen, wenn danach ein anderer Antrag ausgewählt ist oder sich
+            // sein Status geändert hat (dann ist er evtl. gesperrt, und die Eingaben ließen sich ohnehin
+            // nicht mehr speichern). Sonst bleiben die Eingaben im Formular erhalten; nur die Kopie für
+            // „Abbrechen“ wird erneuert. Ist keiner ausgewählt (Filter blendet ihn aus), bleibt das
+            // Formular unverändert, damit ungespeicherte Eingaben nicht verloren gehen.
             if (Ausgewaehlt is not null)
             {
-                if (Ausgewaehlt.Id != vorherId)
+                if (Ausgewaehlt.Id != vorherId || Ausgewaehlt.Status != _bearbeitet?.Status)
                 {
                     FormularFuellen(Ausgewaehlt);
                 }
@@ -436,6 +445,13 @@ public class UrlaubViewModel : StatusViewModelBase
 
         var antrag = Ausgewaehlt;
 
+        // Genehmigt wird der gespeicherte Stand. Weichen die Eingaben im Formular davon ab, gehen sie
+        // verloren; das sagt die Statusmeldung danach dazu, damit es nicht unbemerkt passiert.
+        var aenderungenVerworfen = _bearbeitet?.Id == antrag.Id
+            && (Startdatum != antrag.Startdatum.ToDateTime(TimeOnly.MinValue)
+                || Enddatum != antrag.Enddatum.ToDateTime(TimeOnly.MinValue)
+                || Kommentar != (antrag.Kommentar ?? string.Empty));
+
         await AusfuehrenAsync(async () =>
         {
             if (genehmigen)
@@ -454,7 +470,8 @@ public class UrlaubViewModel : StatusViewModelBase
                 // „Beantragt“), wird das Formular geleert.
                 FormularFuellen(Ausgewaehlt);
                 var ergebnis = genehmigen ? "genehmigt" : "abgelehnt";
-                Statusmeldung = $"Urlaubsantrag von „{antrag.MitarbeiterName}“ wurde {ergebnis}.";
+                Statusmeldung = $"Urlaubsantrag von „{antrag.MitarbeiterName}“ wurde {ergebnis}."
+                    + (aenderungenVerworfen ? " Nicht gespeicherte Änderungen im Formular wurden verworfen." : "");
             }
         });
     }
