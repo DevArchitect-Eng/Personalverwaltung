@@ -9,6 +9,9 @@ classDiagram
   class StatusViewModelBase {
     <<abstract>>
     +string Statusmeldung
+    +bool StatusIstFehler
+    #ZeigeFehler(meldung)
+    #LoeschenBestaetigen(beschreibung, hinweis) bool
   }
   class RelayCommand {
     +RelayCommand(execute, canExecute)

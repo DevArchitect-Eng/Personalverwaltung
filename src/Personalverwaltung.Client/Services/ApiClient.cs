@@ -257,7 +257,17 @@ public class ApiClient : IApiClient
         var feldfehler = problem?.Errors ?? new Dictionary<string, string[]>();
 
         string meldung;
-        if (feldfehler.Count > 0)
+        if (statusCode == 404 && antwort.RequestMessage?.Method != HttpMethod.Post)
+        {
+            // 404 beim Ändern, Löschen, Genehmigen oder Ablehnen: Der Datensatz wurde inzwischen
+            // gelöscht (z. B. von einem anderen Benutzer). Der Text der API
+            // ("Es gibt keinen Urlaubsantrag mit der Id 7.") hilft dem Benutzer nicht,
+            // deshalb eine einheitliche Meldung mit dem nächsten Schritt.
+            // Bei POST (z. B. Urlaubsantrag für einen gelöschten Mitarbeiter) bleibt der Text der API,
+            // weil er sagt, welcher Datensatz fehlt.
+            meldung = "Der Datensatz existiert nicht mehr. Bitte die Liste neu laden.";
+        }
+        else if (feldfehler.Count > 0)
         {
             // 400 mit Feldfehlern: alle Meldungen untereinander, z. B.
             // "Der Nachname ist ein Pflichtfeld." und "Die E-Mail hat kein gültiges Format.".
@@ -266,7 +276,7 @@ public class ApiClient : IApiClient
         }
         else if (!string.IsNullOrWhiteSpace(problem?.Detail))
         {
-            // 404 und 409: Der deutsche Text der API steht in "detail".
+            // 409 (und alle übrigen Fehler): Der deutsche Text der API steht in "detail".
             meldung = problem.Detail;
         }
         else

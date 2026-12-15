@@ -218,8 +218,8 @@ public class MitarbeiterViewModel : StatusViewModelBase
         }
         catch (ApiException ex)
         {
-            // Z. B. API nicht gestartet: Meldung anzeigen statt abstürzen.
-            Statusmeldung = ex.Message;
+            // Z. B. API nicht gestartet (TF-17): Meldung anzeigen statt abstürzen.
+            ZeigeFehler(ex.Message);
             return;
         }
 
@@ -325,7 +325,7 @@ public class MitarbeiterViewModel : StatusViewModelBase
                 // Fehler einer veralteten Anfrage: Die neuere zählt, keine Meldung.
                 return true;
             }
-            Statusmeldung = ex.Message;
+            ZeigeFehler(ex.Message);
             return false;
         }
     }
@@ -418,8 +418,15 @@ public class MitarbeiterViewModel : StatusViewModelBase
             return;
         }
 
-        // Die Sicherheitsabfrage vor dem Löschen kommt mit Ticket #15.
         var mitarbeiter = Ausgewaehlt;
+
+        // Sicherheitsabfrage (TF-18): Bei „Nein“ passiert nichts, auch kein Aufruf der API.
+        // Der Hinweis nennt die Folge, die man der Schaltfläche nicht ansieht (CASCADE).
+        if (!LoeschenBestaetigen($"den Mitarbeiter „{mitarbeiter.Vorname} {mitarbeiter.Nachname}“",
+                "Seine Urlaubsanträge werden ebenfalls gelöscht."))
+        {
+            return;
+        }
 
         await AusfuehrenAsync(async () =>
         {
@@ -438,7 +445,8 @@ public class MitarbeiterViewModel : StatusViewModelBase
 
     /// <summary>
     /// Führt einen Aufruf an die API aus: sperrt solange die Buttons und schreibt einen Fehler
-    /// (z. B. 400 bei fehlenden Pflichtfeldern oder 409 bei schon vergebener E-Mail) in die Statuszeile.
+    /// (z. B. 400 bei fehlenden Pflichtfeldern oder 409 bei schon vergebener E-Mail) rot in die Statuszeile.
+    /// Bei 404 (der Mitarbeiter wurde inzwischen gelöscht) wird außerdem die Liste neu geladen.
     /// </summary>
     private async Task AusfuehrenAsync(Func<Task> aktion)
     {
@@ -452,7 +460,19 @@ public class MitarbeiterViewModel : StatusViewModelBase
         }
         catch (ApiException ex)
         {
-            Statusmeldung = ex.Message;
+            ZeigeFehler(ex.Message);
+
+            if (ex.StatusCode == 404)
+            {
+                // Den Mitarbeiter gibt es nicht mehr: Er gehört nicht mehr zum Formular (sonst würde
+                // ein weiteres Speichern wieder 404 liefern). Die eingetippten Werte bleiben aber
+                // stehen, damit sie nicht verloren gehen; Speichern legt jetzt einen neuen Mitarbeiter an.
+                // Danach Liste neu laden, damit der gelöschte verschwindet.
+                // LadenAsync lässt die Fehlermeldung stehen, solange das Laden gelingt.
+                _bearbeitet = null;
+                await LadenAsync();
+                MitarbeiterGeaendert?.Invoke(this, EventArgs.Empty);
+            }
         }
         finally
         {

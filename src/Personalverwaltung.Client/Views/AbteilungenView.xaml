@@ -58,7 +58,7 @@
         <!-- Statuszeile für Erfolgs- und Fehlermeldungen. -->
         <StatusBar Grid.Row="2" Grid.ColumnSpan="2" Margin="0,8,0,0">
             <StatusBarItem>
-                <TextBlock Text="{Binding Statusmeldung}" />
+                <TextBlock Text="{Binding Statusmeldung}" Style="{StaticResource Statustext}" />
             </StatusBarItem>
         </StatusBar>
     </Grid>
