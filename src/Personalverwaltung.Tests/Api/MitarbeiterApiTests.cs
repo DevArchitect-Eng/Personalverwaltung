@@ -32,6 +32,7 @@ public sealed class MitarbeiterApiTests : IDisposable
         Email = "eva.neumann@firma.de",
         Position = "Praktikantin",
         Eintrittsdatum = new DateOnly(2026, 12, 1),
+        Urlaubstage = 30,
         AbteilungId = 1
     };
 

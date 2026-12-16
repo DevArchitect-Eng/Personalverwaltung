@@ -80,6 +80,9 @@ namespace Personalverwaltung.Api.Data.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("Urlaubstage")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Vorname")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -103,6 +106,7 @@ namespace Personalverwaltung.Api.Data.Migrations
                             Email = "anna.schmidt@firma.de",
                             Nachname = "Schmidt",
                             Position = "Vertriebsleiterin",
+                            Urlaubstage = 30,
                             Vorname = "Anna"
                         },
                         new
@@ -113,6 +117,7 @@ namespace Personalverwaltung.Api.Data.Migrations
                             Email = "thomas.mueller@firma.de",
                             Nachname = "Müller",
                             Position = "Außendienst",
+                            Urlaubstage = 30,
                             Vorname = "Thomas"
                         },
                         new
@@ -123,6 +128,7 @@ namespace Personalverwaltung.Api.Data.Migrations
                             Email = "laura.becker@firma.de",
                             Nachname = "Becker",
                             Position = "Innendienst",
+                            Urlaubstage = 30,
                             Vorname = "Laura"
                         },
                         new
@@ -132,6 +138,7 @@ namespace Personalverwaltung.Api.Data.Migrations
                             Eintrittsdatum = "01-08-2025",
                             Email = "jonas.wagner@firma.de",
                             Nachname = "Wagner",
+                            Urlaubstage = 30,
                             Vorname = "Jonas"
                         },
                         new
@@ -142,6 +149,7 @@ namespace Personalverwaltung.Api.Data.Migrations
                             Email = "sabine.fischer@firma.de",
                             Nachname = "Fischer",
                             Position = "Personalleiterin",
+                            Urlaubstage = 30,
                             Vorname = "Sabine"
                         },
                         new
@@ -152,6 +160,7 @@ namespace Personalverwaltung.Api.Data.Migrations
                             Email = "michael.weber@firma.de",
                             Nachname = "Weber",
                             Position = "Sachbearbeiter",
+                            Urlaubstage = 30,
                             Vorname = "Michael"
                         },
                         new
@@ -162,6 +171,7 @@ namespace Personalverwaltung.Api.Data.Migrations
                             Email = "julia.hoffmann@firma.de",
                             Nachname = "Hoffmann",
                             Position = "Sachbearbeiterin",
+                            Urlaubstage = 30,
                             Vorname = "Julia"
                         },
                         new
@@ -172,6 +182,7 @@ namespace Personalverwaltung.Api.Data.Migrations
                             Email = "daniel.schulz@firma.de",
                             Nachname = "Schulz",
                             Position = "IT-Leiter",
+                            Urlaubstage = 30,
                             Vorname = "Daniel"
                         },
                         new
@@ -182,6 +193,7 @@ namespace Personalverwaltung.Api.Data.Migrations
                             Email = "lena.koch@firma.de",
                             Nachname = "Koch",
                             Position = "Softwareentwicklerin",
+                            Urlaubstage = 30,
                             Vorname = "Lena"
                         },
                         new
@@ -192,6 +204,7 @@ namespace Personalverwaltung.Api.Data.Migrations
                             Email = "felix.richter@firma.de",
                             Nachname = "Richter",
                             Position = "Systemadministrator",
+                            Urlaubstage = 30,
                             Vorname = "Felix"
                         });
                 });

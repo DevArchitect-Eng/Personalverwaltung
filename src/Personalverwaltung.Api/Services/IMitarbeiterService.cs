@@ -4,6 +4,7 @@ namespace Personalverwaltung.Api.Services;
 
 /// <summary>
 /// Fachlogik für Mitarbeiter (US-01 bis US-04, US-06). Der Controller ruft nur diese Methoden auf.
+/// Jeder gelieferte Mitarbeiter enthält seinen berechneten Resturlaub (R7).
 /// "Nicht gefunden" wird über den Rückgabewert gemeldet (null bzw. false),
 /// eine doppelte E-Mail (R1) über eine <see cref="KonfliktException"/> und eine unbekannte
 /// Abteilung über eine <see cref="EingabeFehlerException"/>.
@@ -28,7 +29,8 @@ public interface IMitarbeiterService
 
     /// <summary>
     /// Ändert einen Mitarbeiter. Gibt false zurück, wenn es die Id nicht gibt.
-    /// Wirft KonfliktException, wenn die E-Mail einem anderen Mitarbeiter gehört (R1),
+    /// Wirft KonfliktException, wenn die E-Mail einem anderen Mitarbeiter gehört (R1) oder die
+    /// Urlaubstage unter die schon genehmigten Tage gesenkt werden (R7),
     /// und EingabeFehlerException, wenn es die Abteilung nicht gibt.
     /// </summary>
     Task<bool> UpdateAsync(int id, MitarbeiterSpeichernDto dto);
