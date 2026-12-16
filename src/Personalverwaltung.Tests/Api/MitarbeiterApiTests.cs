@@ -70,6 +70,40 @@ public sealed class MitarbeiterApiTests : IDisposable
     }
 
     [Fact]
+    public async Task TF27_MitarbeiterOhneUrlaubstage_Liefert400MitFehlerBeimFeldUrlaubstage()
+    {
+        var dto = GueltigeEingabe();
+        dto.Urlaubstage = null;
+
+        var antwort = await _client.PostAsJsonAsync("/api/mitarbeiter", dto, ApiJson.Optionen);
+
+        Assert.Equal(HttpStatusCode.BadRequest, antwort.StatusCode);
+        Assert.Contains("Die Urlaubstage sind ein Pflichtfeld.", await FehlerBeimFeld(antwort, "Urlaubstage"));
+    }
+
+    [Fact]
+    public async Task UrlaubstageUeber100_Liefert400MitFehlerBeimFeldUrlaubstage()
+    {
+        var dto = GueltigeEingabe();
+        dto.Urlaubstage = 101;
+
+        var antwort = await _client.PostAsJsonAsync("/api/mitarbeiter", dto, ApiJson.Optionen);
+
+        Assert.Equal(HttpStatusCode.BadRequest, antwort.StatusCode);
+        Assert.Contains("Die Urlaubstage müssen zwischen 0 und 100 liegen.", await FehlerBeimFeld(antwort, "Urlaubstage"));
+    }
+
+    [Fact]
+    public async Task MitarbeiterLesen_LiefertUrlaubstageUndResturlaub()
+    {
+        // Mitarbeiter 1 (Seed) hat 30 Urlaubstage und noch keine Anträge.
+        var mitarbeiter = await _client.GetFromJsonAsync<MitarbeiterDto>("/api/mitarbeiter/1", ApiJson.Optionen);
+
+        Assert.Equal(30, mitarbeiter!.Urlaubstage);
+        Assert.Equal(30, mitarbeiter.Resturlaub);
+    }
+
+    [Fact]
     public async Task TF05_MitarbeiterAendern_Liefert204UndNeuePositionBeimLesen()
     {
         // Mitarbeiter 1 (Anna Schmidt, Seed) ändern: nur die Position ist neu.
