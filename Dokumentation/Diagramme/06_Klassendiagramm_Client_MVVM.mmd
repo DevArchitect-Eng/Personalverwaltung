@@ -36,12 +36,14 @@ classDiagram
     +string Position
     +int? AbteilungId
     +DateTime? Eintrittsdatum
+    +string Urlaubstage
     +ICommand NeuCommand
     +ICommand SpeichernCommand
     +ICommand AbbrechenCommand
     +ICommand LoeschenCommand
     +event MitarbeiterGeaendert
     +AbteilungenLadenAsync()
+    +ListeNeuLadenAsync()
   }
   class AbteilungenViewModel {
     +ObservableCollection~AbteilungDto~ Abteilungen
@@ -65,6 +67,7 @@ classDiagram
     +DateTime? Startdatum
     +DateTime? Enddatum
     +string Kommentar
+    +string ResturlaubAnzeige
     +bool MitarbeiterWaehlbar
     +bool IstBearbeitbar
     +bool Arbeitet
@@ -74,6 +77,7 @@ classDiagram
     +ICommand LoeschenCommand
     +ICommand GenehmigenCommand
     +ICommand AblehnenCommand
+    +event UrlaubGeaendert
   }
   class StatusFilter {
     <<record>>
