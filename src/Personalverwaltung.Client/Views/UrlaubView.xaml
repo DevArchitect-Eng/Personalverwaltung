@@ -82,6 +82,14 @@
                     </ComboBox.ItemTemplate>
                 </ComboBox>
 
+                <!-- R7: Resturlaub des gewählten Mitarbeiters (z. B. „25 von 30 Tagen“), damit man vor dem
+                     Speichern sieht, wie viel noch übrig ist. Zählt nur genehmigte Anträge; reicht er nicht,
+                     lehnt die API mit 409 ab, und die Meldung steht in der Statuszeile. -->
+                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                    <TextBlock Text="Resturlaub: " />
+                    <TextBlock Text="{Binding ResturlaubAnzeige}" />
+                </StackPanel>
+
                 <!-- Von, Bis und Kommentar sind nur änderbar, solange der Antrag beantragt ist (IstBearbeitbar).
                      DatePicker zeigen und lesen das Datum im Format dd-MM-yyyy (Kultur aus App.xaml.cs). -->
                 <Label Content="_Von:" Target="{Binding ElementName=StartdatumFeld}" Padding="0,8,0,3" />

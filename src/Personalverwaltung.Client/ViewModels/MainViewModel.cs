@@ -29,6 +29,10 @@ public class MainViewModel : ViewModelBase
         MitarbeiterVM.MitarbeiterGeaendert += async (_, _) =>
             await AbteilungenVM.LadenAsync(AbteilungenVM.Ausgewaehlt?.Id);
 
+        // Ein genehmigter oder gelöschter Urlaubsantrag ändert den Resturlaub eines Mitarbeiters (R7).
+        // Die Mitarbeiterliste wird deshalb neu geladen; Auswahl und Formular bleiben dabei erhalten.
+        UrlaubVM.UrlaubGeaendert += async (_, _) => await MitarbeiterVM.ListeNeuLadenAsync();
+
         // Daten beim Start laden. Ein Konstruktor kann nicht auf das Ergebnis warten (kein await);
         // mit "_ =" wird der Aufruf bewusst nur gestartet. Fehler fangen die Methoden selbst ab
         // und zeigen sie in der Statuszeile, deshalb geht hier nichts verloren.

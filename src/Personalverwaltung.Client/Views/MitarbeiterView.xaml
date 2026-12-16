@@ -46,6 +46,9 @@
                     <DataGridTextColumn Header="Abteilung" Binding="{Binding AbteilungName}" Width="*" />
                     <!-- Datumsformat dd-MM-yyyy (siehe App.xaml.cs, KulturEinstellen). -->
                     <DataGridTextColumn Header="Eintritt" Binding="{Binding Eintrittsdatum, StringFormat=dd-MM-yyyy}" Width="Auto" />
+                    <!-- R7: Urlaubstage insgesamt und davon noch frei (Urlaubstage minus genehmigte Werktage, berechnet die API). -->
+                    <DataGridTextColumn Header="Urlaubstage" Binding="{Binding Urlaubstage}" Width="Auto" />
+                    <DataGridTextColumn Header="Resturlaub" Binding="{Binding Resturlaub}" Width="Auto" />
                 </DataGrid.Columns>
             </DataGrid>
         </DockPanel>
@@ -82,6 +85,11 @@
                 <!-- DatePicker zeigt und liest das Datum im Format dd-MM-yyyy (Kultur aus App.xaml.cs). -->
                 <Label Content="Ein_trittsdatum:" Target="{Binding ElementName=EintrittsdatumFeld}" Padding="0,8,0,3" />
                 <DatePicker x:Name="EintrittsdatumFeld" SelectedDate="{Binding Eintrittsdatum}" />
+
+                <!-- Pflichtfeld (R7), 0 bis 100. Den Bereich prüft die API, MaxLength verhindert nur lange Eingaben. -->
+                <Label Content="_Urlaubstage:" Target="{Binding ElementName=UrlaubstageFeld}" Padding="0,8,0,3" />
+                <TextBox x:Name="UrlaubstageFeld" MaxLength="3"
+                         Text="{Binding Urlaubstage, UpdateSourceTrigger=PropertyChanged}" />
             </StackPanel>
         </GroupBox>
 

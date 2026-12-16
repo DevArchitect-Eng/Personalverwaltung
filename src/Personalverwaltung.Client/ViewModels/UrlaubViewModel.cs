@@ -87,6 +87,13 @@ public class UrlaubViewModel : StatusViewModelBase
             _ => !_arbeitet && Ausgewaehlt is { Status: UrlaubsStatus.Beantragt });
     }
 
+    /// <summary>
+    /// Wird ausgelöst, nachdem ein Antrag genehmigt oder gelöscht wurde. Nur dann ändert sich der
+    /// Resturlaub eines Mitarbeiters (R7): Beantragte und abgelehnte Anträge zählen nicht.
+    /// Das MainViewModel hängt sich daran und lässt die Mitarbeiterliste neu laden.
+    /// </summary>
+    public event EventHandler? UrlaubGeaendert;
+
     /// <summary>Die Liste links, sortiert nach Startdatum (sortiert liefert sie schon die API).</summary>
     public ObservableCollection<UrlaubsantragDto> Antraege { get; } = new();
 
@@ -167,8 +174,25 @@ public class UrlaubViewModel : StatusViewModelBase
     public int? MitarbeiterId
     {
         get => _mitarbeiterId;
-        set => SetProperty(ref _mitarbeiterId, value);
+        set
+        {
+            if (SetProperty(ref _mitarbeiterId, value))
+            {
+                // Anderer Mitarbeiter gewählt: dessen Resturlaub anzeigen.
+                OnPropertyChanged(nameof(ResturlaubAnzeige));
+            }
+        }
     }
+
+    /// <summary>
+    /// Resturlaub des im Formular gewählten Mitarbeiters, z. B. „25 von 30 Tagen“ (R7), damit man vor
+    /// dem Speichern sieht, wie viel noch übrig ist. Leer, wenn kein Mitarbeiter gewählt ist.
+    /// Der Wert kommt aus der Auswahlliste <see cref="Mitarbeiter"/>; die API berechnet ihn.
+    /// </summary>
+    public string ResturlaubAnzeige =>
+        Mitarbeiter.FirstOrDefault(m => m.Id == MitarbeiterId) is { } mitarbeiter
+            ? $"{mitarbeiter.Resturlaub} von {mitarbeiter.Urlaubstage} Tagen"
+            : string.Empty;
 
     /// <summary>
     /// Formularfeld „Von“. Der DatePicker arbeitet mit DateTime, die API mit DateOnly;
@@ -230,6 +254,29 @@ public class UrlaubViewModel : StatusViewModelBase
     /// </summary>
     private async Task AktualisierenAsync()
     {
+        if (!await MitarbeiterLadenAsync())
+        {
+            return;
+        }
+
+        // Wurde der Mitarbeiter des bearbeiteten Antrags gelöscht, hat die API seine Anträge mitgelöscht
+        // (CASCADE). Das Formular gehört dann zu keinem Antrag mehr; sonst liefe Speichern auf 404.
+        if (_bearbeitet is not null && Mitarbeiter.All(m => m.Id != _bearbeitet.MitarbeiterId))
+        {
+            FormularFuellen(null);
+            Statusmeldung = "Der bearbeitete Urlaubsantrag wurde mit seinem Mitarbeiter gelöscht.";
+        }
+
+        await LadenAsync(_bearbeitet?.Id);
+    }
+
+    /// <summary>
+    /// Lädt die Mitarbeiter für die Auswahlliste (GET /api/mitarbeiter). Sie enthalten auch den
+    /// Resturlaub; deshalb wird die Liste nach Speichern, Genehmigen und Löschen ebenfalls neu geladen.
+    /// </summary>
+    /// <returns>true, wenn die Liste geladen wurde; false bei einem Fehler (steht dann in der Statuszeile).</returns>
+    private async Task<bool> MitarbeiterLadenAsync()
+    {
         List<MitarbeiterDto> mitarbeiter;
         try
         {
@@ -239,7 +286,7 @@ public class UrlaubViewModel : StatusViewModelBase
         {
             // Z. B. API nicht gestartet (TF-17): Meldung anzeigen statt abstürzen.
             ZeigeFehler(ex.Message);
-            return;
+            return false;
         }
 
         // Gewählten Mitarbeiter merken: Leeren der Liste setzt ihn über das Binding der ComboBox zurück.
@@ -254,18 +301,10 @@ public class UrlaubViewModel : StatusViewModelBase
         // Wurde der Mitarbeiter inzwischen gelöscht, ist im Formular keiner mehr gewählt.
         MitarbeiterId = Mitarbeiter.Any(m => m.Id == formularMitarbeiterId) ? formularMitarbeiterId : null;
         // Auch bei unverändertem Wert melden, damit die ComboBox den Eintrag in der neu gefüllten
-        // Liste wieder auswählt.
+        // Liste wieder auswählt und der Resturlaub den neuen Stand zeigt.
         OnPropertyChanged(nameof(MitarbeiterId));
-
-        // Wurde der Mitarbeiter des bearbeiteten Antrags gelöscht, hat die API seine Anträge mitgelöscht
-        // (CASCADE). Das Formular gehört dann zu keinem Antrag mehr; sonst liefe Speichern auf 404.
-        if (_bearbeitet is not null && Mitarbeiter.All(m => m.Id != _bearbeitet.MitarbeiterId))
-        {
-            FormularFuellen(null);
-            Statusmeldung = "Der bearbeitete Urlaubsantrag wurde mit seinem Mitarbeiter gelöscht.";
-        }
-
-        await LadenAsync(_bearbeitet?.Id);
+        OnPropertyChanged(nameof(ResturlaubAnzeige));
+        return true;
     }
 
     /// <summary>
@@ -431,6 +470,8 @@ public class UrlaubViewModel : StatusViewModelBase
                     FormularFuellen(null);
                     Statusmeldung = $"Urlaubsantrag von „{name}“ wurde gespeichert, wird aber durch den Filter ausgeblendet.";
                 }
+                // Resturlaub neu laden, damit die Anzeige den aktuellen Stand der API zeigt.
+                await MitarbeiterLadenAsync();
             }
         });
     }
@@ -472,6 +513,13 @@ public class UrlaubViewModel : StatusViewModelBase
                 var ergebnis = genehmigen ? "genehmigt" : "abgelehnt";
                 Statusmeldung = $"Urlaubsantrag von „{antrag.MitarbeiterName}“ wurde {ergebnis}."
                     + (aenderungenVerworfen ? " Nicht gespeicherte Änderungen im Formular wurden verworfen." : "");
+                // Genehmigte Tage verringern den Resturlaub (R7): Anzeige neu laden.
+                await MitarbeiterLadenAsync();
+            }
+
+            if (genehmigen)
+            {
+                UrlaubGeaendert?.Invoke(this, EventArgs.Empty);
             }
         });
     }
@@ -502,7 +550,10 @@ public class UrlaubViewModel : StatusViewModelBase
             if (await LadenAsync())
             {
                 Statusmeldung = $"Urlaubsantrag von „{antrag.MitarbeiterName}“ wurde gelöscht.";
+                // War der Antrag genehmigt, sind seine Tage wieder frei (R7): Anzeige neu laden.
+                await MitarbeiterLadenAsync();
             }
+            UrlaubGeaendert?.Invoke(this, EventArgs.Empty);
         });
     }
 
