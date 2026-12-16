@@ -135,11 +135,20 @@ public class MitarbeiterService(PersonalDbContext db) : IMitarbeiterService
     }
 
     /// <summary>
-    /// R7: Wirft KonfliktException, wenn die neuen Urlaubstage kleiner sind als die schon genehmigten
-    /// Tage. Der Resturlaub würde sonst negativ. Die genehmigten Anträge müssen geladen sein.
+    /// R7: Wirft KonfliktException, wenn die Urlaubstage gesenkt werden und dann kleiner sind als die
+    /// schon genehmigten Tage. Der Resturlaub würde sonst negativ. Die genehmigten Anträge müssen geladen sein.
     /// </summary>
+    /// <remarks>
+    /// Nur beim Senken prüfen: Stammt der Mitarbeiter aus einer Datenbank von vor R7, kann er schon mehr
+    /// genehmigte Tage haben als Urlaubstage. Er soll trotzdem z. B. eine neue Position bekommen können.
+    /// </remarks>
     private static void PruefeUrlaubstage(Mitarbeiter mitarbeiter, int neueUrlaubstage)
     {
+        if (neueUrlaubstage >= mitarbeiter.Urlaubstage)
+        {
+            return;
+        }
+
         // Genehmigte Tage = bisherige Urlaubstage minus bisheriger Resturlaub.
         var genehmigteTage = mitarbeiter.Urlaubstage - mitarbeiter.BerechneResturlaub();
         if (neueUrlaubstage < genehmigteTage)

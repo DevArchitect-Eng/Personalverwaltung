@@ -185,6 +185,20 @@ public sealed class ResturlaubTests : IDisposable
     }
 
     [Fact]
+    public async Task MehrGenehmigtAlsUrlaubstage_AndereFelderAendernBleibtErlaubt()
+    {
+        // Wie in einer Datenbank von vor R7: 30 Urlaubstage, aber 35 Werktage genehmigt (7 Wochen, Resturlaub -5).
+        await AntragAnlegen(new DateOnly(2027, 3, 1), new DateOnly(2027, 4, 16), UrlaubsStatus.Genehmigt);
+        Assert.Equal(-5, await Resturlaub());
+        using var db = _datenbank.NeuerKontext();
+        var dto = AnnaMitUrlaubstagen(30);
+        dto.Position = "Bereichsleiterin";
+
+        // Die Urlaubstage werden nicht gesenkt, also kein Konflikt.
+        Assert.True(await new MitarbeiterService(db).UpdateAsync(MitarbeiterId, dto));
+    }
+
+    [Fact]
     public async Task AntragAendern_MehrWerktageAlsResturlaub_Liefert409UndZeitraumBleibt()
     {
         await UrlaubstageSetzen(5);
