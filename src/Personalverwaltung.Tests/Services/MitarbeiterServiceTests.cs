@@ -28,6 +28,7 @@ public sealed class MitarbeiterServiceTests : IDisposable
         Email = email,
         Position = "Praktikantin",
         Eintrittsdatum = new DateOnly(2026, 12, 1),
+        Urlaubstage = 30,
         AbteilungId = 1
     };
 

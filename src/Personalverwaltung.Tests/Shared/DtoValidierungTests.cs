@@ -25,6 +25,7 @@ public class DtoValidierungTests
         Email = "anna.schmidt@firma.de",
         Position = "Sachbearbeiterin",
         Eintrittsdatum = new DateOnly(2024, 3, 1),
+        Urlaubstage = 30,
         AbteilungId = 1
     };
 
@@ -43,6 +44,7 @@ public class DtoValidierungTests
         Assert.Contains("Der Nachname ist ein Pflichtfeld.", fehler);
         Assert.Contains("Die E-Mail ist ein Pflichtfeld.", fehler);
         Assert.Contains("Das Eintrittsdatum ist ein Pflichtfeld.", fehler);
+        Assert.Contains("Die Urlaubstage sind ein Pflichtfeld.", fehler);
         Assert.Contains("Die Abteilung ist ein Pflichtfeld.", fehler);
     }
 

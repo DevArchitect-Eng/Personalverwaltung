@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Personalverwaltung.Api.Data;
 using Personalverwaltung.Api.Models;
 using Personalverwaltung.Shared.Dtos;
+using Personalverwaltung.Shared.Enums;
 
 namespace Personalverwaltung.Api.Services;
 
@@ -18,7 +19,7 @@ public class MitarbeiterService(PersonalDbContext db) : IMitarbeiterService
 
     public async Task<List<MitarbeiterDto>> GetAllAsync(string? suche, int? abteilungId)
     {
-        var abfrage = db.Mitarbeiter.AsNoTracking();
+        var abfrage = MitDatenFuerDtoLaden();
 
         // Der Abteilungsfilter läuft in der Datenbank: Ids vergleicht SQLite problemlos.
         if (abteilungId is not null)
@@ -26,19 +27,10 @@ public class MitarbeiterService(PersonalDbContext db) : IMitarbeiterService
             abfrage = abfrage.Where(m => m.AbteilungId == abteilungId);
         }
 
-        var mitarbeiter = await abfrage
-            .Select(m => new MitarbeiterDto
-            {
-                Id = m.Id,
-                Vorname = m.Vorname,
-                Nachname = m.Nachname,
-                Email = m.Email,
-                Position = m.Position,
-                Eintrittsdatum = m.Eintrittsdatum,
-                AbteilungId = m.AbteilungId,
-                AbteilungName = m.Abteilung.Name
-            })
-            .ToListAsync();
+        // Umwandlung ins DTO in C#, weil der Resturlaub (BerechneResturlaub) nicht in SQL geht.
+        var mitarbeiter = (await abfrage.ToListAsync())
+            .Select(NachDto)
+            .ToList();
 
         // Suche und Sortierung in C#: SQLite wandelt in LIKE/lower() nur ASCII-Buchstaben um,
         // "MÜL" würde "Müller" also nicht finden. Bei wenigen tausend Mitarbeitern ist das schnell genug.
@@ -60,21 +52,8 @@ public class MitarbeiterService(PersonalDbContext db) : IMitarbeiterService
 
     public async Task<MitarbeiterDto?> GetByIdAsync(int id)
     {
-        return await db.Mitarbeiter
-            .AsNoTracking()
-            .Where(m => m.Id == id)
-            .Select(m => new MitarbeiterDto
-            {
-                Id = m.Id,
-                Vorname = m.Vorname,
-                Nachname = m.Nachname,
-                Email = m.Email,
-                Position = m.Position,
-                Eintrittsdatum = m.Eintrittsdatum,
-                AbteilungId = m.AbteilungId,
-                AbteilungName = m.Abteilung.Name
-            })
-            .FirstOrDefaultAsync();
+        var mitarbeiter = await MitDatenFuerDtoLaden().FirstOrDefaultAsync(m => m.Id == id);
+        return mitarbeiter is null ? null : NachDto(mitarbeiter);
     }
 
     public async Task<MitarbeiterDto> CreateAsync(MitarbeiterSpeichernDto dto)
@@ -96,6 +75,9 @@ public class MitarbeiterService(PersonalDbContext db) : IMitarbeiterService
             Email = mitarbeiter.Email,
             Position = mitarbeiter.Position,
             Eintrittsdatum = mitarbeiter.Eintrittsdatum,
+            Urlaubstage = mitarbeiter.Urlaubstage,
+            // Ein neuer Mitarbeiter hat noch keine Anträge: Alle Urlaubstage sind noch frei.
+            Resturlaub = mitarbeiter.Urlaubstage,
             AbteilungId = abteilung.Id,
             AbteilungName = abteilung.Name
         };
@@ -103,7 +85,11 @@ public class MitarbeiterService(PersonalDbContext db) : IMitarbeiterService
 
     public async Task<bool> UpdateAsync(int id, MitarbeiterSpeichernDto dto)
     {
-        var mitarbeiter = await db.Mitarbeiter.FindAsync(id);
+        // Die genehmigten Anträge werden mitgeladen, um die Urlaubstage prüfen zu können (R7).
+        // Den Status filtert die Datenbank (Zahl), die Werktage rechnet C#.
+        var mitarbeiter = await db.Mitarbeiter
+            .Include(m => m.Urlaubsantraege.Where(a => a.Status == UrlaubsStatus.Genehmigt))
+            .FirstOrDefaultAsync(m => m.Id == id);
         if (mitarbeiter is null)
         {
             return false;
@@ -113,6 +99,7 @@ public class MitarbeiterService(PersonalDbContext db) : IMitarbeiterService
         var email = dto.Email.Trim();
         // Der Mitarbeiter selbst zählt nicht mit: Er darf seine eigene E-Mail behalten.
         await PruefeEmailFreiAsync(email, eigeneId: id);
+        PruefeUrlaubstage(mitarbeiter, dto.Urlaubstage!.Value);
 
         Uebernehmen(mitarbeiter, dto, email);
         mitarbeiter.AbteilungId = abteilung.Id;
@@ -143,7 +130,63 @@ public class MitarbeiterService(PersonalDbContext db) : IMitarbeiterService
         mitarbeiter.Position = dto.Position?.Trim();
         // [Required] am DTO stellt sicher, dass das Datum gesetzt ist.
         mitarbeiter.Eintrittsdatum = dto.Eintrittsdatum!.Value;
+        // Auch die Urlaubstage sind durch [Required] immer gesetzt.
+        mitarbeiter.Urlaubstage = dto.Urlaubstage!.Value;
     }
+
+    /// <summary>
+    /// R7: Wirft KonfliktException, wenn die Urlaubstage gesenkt werden und dann kleiner sind als die
+    /// schon genehmigten Tage. Der Resturlaub würde sonst negativ. Die genehmigten Anträge müssen geladen sein.
+    /// </summary>
+    /// <remarks>
+    /// Nur beim Senken prüfen: Stammt der Mitarbeiter aus einer Datenbank von vor R7, kann er schon mehr
+    /// genehmigte Tage haben als Urlaubstage. Er soll trotzdem z. B. eine neue Position bekommen können.
+    /// </remarks>
+    private static void PruefeUrlaubstage(Mitarbeiter mitarbeiter, int neueUrlaubstage)
+    {
+        if (neueUrlaubstage >= mitarbeiter.Urlaubstage)
+        {
+            return;
+        }
+
+        // Genehmigte Tage = bisherige Urlaubstage minus bisheriger Resturlaub.
+        var genehmigteTage = mitarbeiter.Urlaubstage - mitarbeiter.BerechneResturlaub();
+        if (neueUrlaubstage < genehmigteTage)
+        {
+            throw new KonfliktException(
+                $"Die Urlaubstage können nicht auf {neueUrlaubstage} gesenkt werden: " +
+                $"Es sind bereits {genehmigteTage} Tage genehmigt.");
+        }
+    }
+
+    /// <summary>
+    /// Abfrage auf die Mitarbeiter mit allem, was <see cref="NachDto"/> braucht:
+    /// die Abteilung (für den Namen) und die genehmigten Anträge (für den Resturlaub, R7).
+    /// Nur nach dem Status wird in der Datenbank gefiltert (Zahl), die Werktage rechnet C#.
+    /// </summary>
+    private IQueryable<Mitarbeiter> MitDatenFuerDtoLaden() =>
+        db.Mitarbeiter
+            .AsNoTracking()
+            .Include(m => m.Abteilung)
+            .Include(m => m.Urlaubsantraege.Where(a => a.Status == UrlaubsStatus.Genehmigt));
+
+    /// <summary>
+    /// Baut das DTO für die Antwort: Abteilungsname und berechneter Resturlaub dazu.
+    /// Abteilung und genehmigte Anträge müssen geladen sein.
+    /// </summary>
+    private static MitarbeiterDto NachDto(Mitarbeiter mitarbeiter) => new()
+    {
+        Id = mitarbeiter.Id,
+        Vorname = mitarbeiter.Vorname,
+        Nachname = mitarbeiter.Nachname,
+        Email = mitarbeiter.Email,
+        Position = mitarbeiter.Position,
+        Eintrittsdatum = mitarbeiter.Eintrittsdatum,
+        Urlaubstage = mitarbeiter.Urlaubstage,
+        Resturlaub = mitarbeiter.BerechneResturlaub(),
+        AbteilungId = mitarbeiter.AbteilungId,
+        AbteilungName = mitarbeiter.Abteilung.Name
+    };
 
     /// <summary>
     /// Lädt die Abteilung oder wirft EingabeFehlerException (400 beim Feld AbteilungId).

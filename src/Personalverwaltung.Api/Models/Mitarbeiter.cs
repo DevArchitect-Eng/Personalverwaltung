@@ -1,3 +1,5 @@
+using Personalverwaltung.Shared.Enums;
+
 namespace Personalverwaltung.Api.Models;
 
 /// <summary>
@@ -24,6 +26,12 @@ public class Mitarbeiter
     /// <summary>Erster Arbeitstag; in der Datenbank als Text dd-MM-yyyy gespeichert.</summary>
     public DateOnly Eintrittsdatum { get; set; }
 
+    /// <summary>
+    /// Anzahl Urlaubstage, die dem Mitarbeiter insgesamt zustehen (Pflicht, 0 bis 100, Regel R7).
+    /// Ohne Bezug zu einem Kalenderjahr: Es gibt keinen Jahreswechsel und keinen Übertrag.
+    /// </summary>
+    public int Urlaubstage { get; set; }
+
     /// <summary>Fremdschlüssel auf die Abteilung (Pflicht).</summary>
     public int AbteilungId { get; set; }
 
@@ -35,4 +43,23 @@ public class Mitarbeiter
 
     /// <summary>Navigationseigenschaft: alle Urlaubsanträge dieses Mitarbeiters (1:n).</summary>
     public List<Urlaubsantrag> Urlaubsantraege { get; set; } = [];
+
+    /// <summary>
+    /// Berechnet den Resturlaub (R7): Urlaubstage minus die Werktage aller genehmigten Anträge.
+    /// Beantragte und abgelehnte Anträge zählen nicht.
+    /// </summary>
+    /// <remarks>
+    /// Der Resturlaub wird nicht gespeichert, sondern jedes Mal neu berechnet. So stimmt er immer,
+    /// auch wenn ein genehmigter Antrag gelöscht wird (die Tage sind dann automatisch wieder frei).
+    /// Die Anträge müssen dafür geladen sein (Include). Gerechnet wird in C#, weil
+    /// BerechneWerktage() nicht in SQL übersetzt werden kann.
+    /// </remarks>
+    public int BerechneResturlaub()
+    {
+        var genehmigteTage = Urlaubsantraege
+            .Where(a => a.Status == UrlaubsStatus.Genehmigt)
+            .Sum(a => a.BerechneWerktage());
+
+        return Urlaubstage - genehmigteTage;
+    }
 }

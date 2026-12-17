@@ -16,7 +16,8 @@ Wenn sich beim Programmieren etwas ändert, Diagramm (.mmd + PNG) und Spezifikat
 
 ## Datenmodell
 - Abteilung(Id, Name unique max 100)
-- Mitarbeiter(Id, Vorname max 50, Nachname max 50, Email unique max 100, Position? max 100, Eintrittsdatum DateOnly, AbteilungId FK RESTRICT)
+- Mitarbeiter(Id, Vorname max 50, Nachname max 50, Email unique max 100, Position? max 100, Eintrittsdatum DateOnly, Urlaubstage int 0–100, AbteilungId FK RESTRICT)
+  - `Resturlaub` wird nicht gespeichert, sondern berechnet: Urlaubstage − Werktage aller genehmigten Anträge (`Mitarbeiter.BerechneResturlaub()`, in C#). Gilt insgesamt, ohne Kalenderjahr.
 - Urlaubsantrag(Id, MitarbeiterId FK CASCADE, Startdatum, Enddatum, Kommentar? max 250, Status, ErstelltAm in UTC)
 - Datumswerte (`DateOnly`) werden in SQLite als Text im Format dd-MM-yyyy gespeichert (Value Converter in EF Core, Kapitel 6.2).
   Dieses Format lässt sich als Text nicht chronologisch sortieren oder vergleichen. Sortieren nach Datum und die
@@ -29,6 +30,7 @@ Wenn sich beim Programmieren etwas ändert, Diagramm (.mmd + PNG) und Spezifikat
 - Überschneidung mit beantragtem/genehmigtem Antrag desselben Mitarbeiters → 409
 - Ändern (Zeitraum, Kommentar), Genehmigen und Ablehnen nur im Status Beantragt, sonst 409; beim Ändern zählt der Antrag selbst bei der Überschneidung nicht mit
 - Werktage = Mo–Fr zwischen Start und Ende inkl., ohne Feiertage
+- R7 Urlaubskonto: Antrag mit mehr Werktagen als Resturlaub → 409 beim Erfassen, Ändern und Genehmigen (Status bleibt dann Beantragt); beantragte und abgelehnte Anträge zählen nicht, beim Ändern zählt der Antrag selbst nicht mit. Urlaubstage unter die genehmigten Tage senken → 409. Fehlende Urlaubstage → 400
 - Urlaubsantrag löschen ist in jedem Status erlaubt (204/404, Sicherheitsabfrage im Client)
 - Fehler als ProblemDetails
 - Datumsformat in Datenbank, JSON und Oberfläche: dd-MM-yyyy (eigener JsonConverter für DateOnly in API und Client)
@@ -39,7 +41,7 @@ Siehe Kapitel 8 der Spezifikation: `/api/abteilungen`, `/api/mitarbeiter?suche=&
 `PUT /api/urlaubsantraege/{id}/genehmigen|ablehnen`, `DELETE /api/urlaubsantraege/{id}`.
 
 ## Tests
-Testfälle TF-01 bis TF-16 sowie TF-19 bis TF-21 aus Kapitel 11.2 als automatisierte xUnit-Tests umsetzen
+Testfälle TF-01 bis TF-16 sowie TF-19 bis TF-29 aus Kapitel 11.2 als automatisierte xUnit-Tests umsetzen
 (Testnamen mit TF-Nummer beginnen, z. B. `TF04_DoppelteEmail_Liefert409`). TF-17/18 sind manuell.
 Unit- **und** Integrationstests entstehen in Sprint 1 zusammen mit der API und laufen bei jedem Pull Request in der Pipeline.
 

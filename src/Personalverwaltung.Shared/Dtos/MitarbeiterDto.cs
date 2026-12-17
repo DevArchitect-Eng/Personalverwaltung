@@ -17,6 +17,15 @@ public class MitarbeiterDto
 
     public DateOnly Eintrittsdatum { get; set; }
 
+    /// <summary>Urlaubstage, die dem Mitarbeiter insgesamt zustehen.</summary>
+    public int Urlaubstage { get; set; }
+
+    /// <summary>
+    /// Noch verfügbare Urlaubstage: Urlaubstage minus Werktage aller genehmigten Anträge (R7).
+    /// Wird von der API berechnet und nicht gespeichert.
+    /// </summary>
+    public int Resturlaub { get; set; }
+
     public int AbteilungId { get; set; }
 
     /// <summary>Name der Abteilung, damit der Client ihn ohne zweite Abfrage anzeigen kann.</summary>

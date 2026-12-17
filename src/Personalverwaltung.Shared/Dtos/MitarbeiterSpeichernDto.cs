@@ -38,6 +38,12 @@ public class MitarbeiterSpeichernDto
     [Required(ErrorMessage = "Das Eintrittsdatum ist ein Pflichtfeld.")]
     public DateOnly? Eintrittsdatum { get; set; }
 
+    // Nullable aus demselben Grund wie beim Eintrittsdatum: Fehlt der Wert im JSON, meldet
+    // [Required] das Pflichtfeld, statt still 0 Urlaubstage zu speichern (R7).
+    [Required(ErrorMessage = "Die Urlaubstage sind ein Pflichtfeld.")]
+    [Range(0, 100, ErrorMessage = "Die Urlaubstage müssen zwischen 0 und 100 liegen.")]
+    public int? Urlaubstage { get; set; }
+
     // Ids beginnen in der Datenbank bei 1; 0 bedeutet "keine Abteilung ausgewählt".
     [Range(1, int.MaxValue, ErrorMessage = "Die Abteilung ist ein Pflichtfeld.")]
     public int AbteilungId { get; set; }

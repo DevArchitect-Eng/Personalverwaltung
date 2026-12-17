@@ -43,6 +43,7 @@ public class MitarbeiterViewModel : StatusViewModelBase
     private string _position = string.Empty;
     private int? _abteilungId;
     private DateTime? _eintrittsdatum;
+    private string _urlaubstage = string.Empty;
 
     // true, solange ein Aufruf an die API läuft (Speichern, Löschen). Dann sind die Buttons
     // deaktiviert, damit z. B. ein Doppelklick auf Speichern den Mitarbeiter nicht zweimal anlegt.
@@ -191,6 +192,17 @@ public class MitarbeiterViewModel : StatusViewModelBase
         set => SetProperty(ref _eintrittsdatum, value);
     }
 
+    /// <summary>
+    /// Formularfeld „Urlaubstage“ (Pflicht, 0 bis 100, R7). Bewusst ein Text und keine Zahl: Bei einer
+    /// Zahl würde WPF eine Eingabe wie „abc“ nicht ins ViewModel übernehmen, und Speichern schickte
+    /// still den alten Wert. So prüft <see cref="SpeichernAsync"/> den Text und meldet den Fehler.
+    /// </summary>
+    public string Urlaubstage
+    {
+        get => _urlaubstage;
+        set => SetProperty(ref _urlaubstage, value);
+    }
+
     /// <summary>Leert das Formular für einen neuen Mitarbeiter.</summary>
     public ICommand NeuCommand { get; }
 
@@ -255,6 +267,13 @@ public class MitarbeiterViewModel : StatusViewModelBase
 
         await LadenAsync(_bearbeitet?.Id);
     }
+
+    /// <summary>
+    /// Lädt die Mitarbeiterliste neu; Auswahl und Eingaben im Formular bleiben erhalten.
+    /// Das MainViewModel ruft das auf, wenn in der Registerkarte „Urlaubsanträge“ ein Antrag genehmigt
+    /// oder gelöscht wurde: Dann hat sich der Resturlaub in der Liste geändert (R7).
+    /// </summary>
+    public Task ListeNeuLadenAsync() => LadenAsync(_bearbeitet?.Id);
 
     /// <summary>
     /// Lädt die Mitarbeiterliste mit den aktuellen Filtern (GET /api/mitarbeiter?suche=&amp;abteilungId=).
@@ -358,10 +377,24 @@ public class MitarbeiterViewModel : StatusViewModelBase
         AbteilungId = mitarbeiter?.AbteilungId;
         // DateOnly → DateTime für den DatePicker (Uhrzeit 00:00).
         Eintrittsdatum = mitarbeiter?.Eintrittsdatum.ToDateTime(TimeOnly.MinValue);
+        Urlaubstage = mitarbeiter?.Urlaubstage.ToString() ?? string.Empty;
     }
 
     private async Task SpeichernAsync()
     {
+        // Urlaubstage: Ein leeres Feld wird zu null, die API meldet dann das Pflichtfeld (400).
+        // Nur Text, der keine ganze Zahl ist, prüft der Client selbst: Er lässt sich gar nicht als Zahl senden.
+        int? urlaubstage = null;
+        if (!string.IsNullOrWhiteSpace(Urlaubstage))
+        {
+            if (!int.TryParse(Urlaubstage.Trim(), out var tage))
+            {
+                ZeigeFehler("Die Urlaubstage müssen eine ganze Zahl sein.");
+                return;
+            }
+            urlaubstage = tage;
+        }
+
         // Die Formularfelder als DTO. Fehlende Pflichtfelder prüft die API (Antwort 400).
         var dto = new MitarbeiterSpeichernDto
         {
@@ -371,6 +404,9 @@ public class MitarbeiterViewModel : StatusViewModelBase
             Position = Position,
             // Kein Datum gewählt → null; die API meldet dann „Das Eintrittsdatum ist ein Pflichtfeld.“
             Eintrittsdatum = Eintrittsdatum is { } datum ? DateOnly.FromDateTime(datum) : null,
+            // Über 100 oder unter 0 lehnt die API ab („Die Urlaubstage müssen zwischen 0 und 100 liegen.“),
+            // unter die schon genehmigten Tage mit 409 (R7).
+            Urlaubstage = urlaubstage,
             // 0 heißt „keine Abteilung gewählt“; die API meldet dann „Die Abteilung ist ein Pflichtfeld.“
             AbteilungId = AbteilungId ?? 0
         };

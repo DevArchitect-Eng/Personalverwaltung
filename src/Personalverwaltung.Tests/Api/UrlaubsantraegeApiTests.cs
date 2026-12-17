@@ -9,7 +9,7 @@ namespace Personalverwaltung.Tests.Api;
 /// <summary>
 /// Integrationstests für /api/urlaubsantraege (US-07, Kapitel 8.2): Prüfen, dass jeder Endpunkt
 /// die Statuscodes aus der Spezifikation liefert. Die Regeln selbst testen die Unit-Tests
-/// in UrlaubsantragServiceTests (TF-12 bis TF-16, TF-19 bis TF-21).
+/// in UrlaubsantragServiceTests (TF-12 bis TF-16, TF-19 bis TF-21) und ResturlaubTests (R7, TF-22 bis TF-26, TF-29).
 /// </summary>
 public sealed class UrlaubsantraegeApiTests : IDisposable
 {
@@ -98,6 +98,34 @@ public sealed class UrlaubsantraegeApiTests : IDisposable
             Eingabe(new DateOnly(2027, 7, 9), new DateOnly(2027, 7, 12)), ApiJson.Optionen);
 
         Assert.Equal(HttpStatusCode.Conflict, antwort.StatusCode);
+    }
+
+    [Fact]
+    public async Task TF28_ZuWenigResturlaub_Liefert409AlsProblemDetails()
+    {
+        // Mitarbeiter 1 hat 30 Urlaubstage (Seed). 05.07.–16.08.2027 sind 6 Wochen und ein Montag = 31 Werktage.
+        var antwort = await _client.PostAsJsonAsync("/api/urlaubsantraege",
+            Eingabe(new DateOnly(2027, 7, 5), new DateOnly(2027, 8, 16)), ApiJson.Optionen);
+
+        Assert.Equal(HttpStatusCode.Conflict, antwort.StatusCode);
+        Assert.Equal("application/problem+json", antwort.Content.Headers.ContentType?.MediaType);
+        using var json = JsonDocument.Parse(await antwort.Content.ReadAsStringAsync());
+        Assert.Equal(409, json.RootElement.GetProperty("status").GetInt32());
+        Assert.Equal("Konflikt", json.RootElement.GetProperty("title").GetString());
+        Assert.Equal("Nicht genug Urlaubstage: 30 verfügbar, 31 beantragt.",
+            json.RootElement.GetProperty("detail").GetString());
+    }
+
+    [Fact]
+    public async Task Genehmigen_ResturlaubSinkt_BeimLesenDesMitarbeiters()
+    {
+        var antrag = await Erfassen(new DateOnly(2027, 7, 5), new DateOnly(2027, 7, 9));
+
+        var antwort = await _client.PutAsync($"/api/urlaubsantraege/{antrag.Id}/genehmigen", null);
+
+        Assert.Equal(HttpStatusCode.NoContent, antwort.StatusCode);
+        var mitarbeiter = await _client.GetFromJsonAsync<MitarbeiterDto>("/api/mitarbeiter/1", ApiJson.Optionen);
+        Assert.Equal(25, mitarbeiter!.Resturlaub);
     }
 
     [Fact]

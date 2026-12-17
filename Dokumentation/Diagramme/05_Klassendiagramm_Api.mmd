@@ -12,9 +12,11 @@ classDiagram
     +string Email
     +string? Position
     +DateOnly Eintrittsdatum
+    +int Urlaubstage
     +int AbteilungId
     +Abteilung Abteilung
     +List~Urlaubsantrag~ Urlaubsantraege
+    +int BerechneResturlaub()
   }
   class Urlaubsantrag {
     +int Id

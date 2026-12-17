@@ -62,6 +62,7 @@ public class UrlaubsantragService(PersonalDbContext db) : IUrlaubsantragService
         }
 
         await PruefeUeberschneidungAsync(mitarbeiter.Id, start, ende, eigeneId: null);
+        await PruefeResturlaubAsync(mitarbeiter.Id, start, ende);
 
         var antrag = new Urlaubsantrag
         {
@@ -107,6 +108,8 @@ public class UrlaubsantragService(PersonalDbContext db) : IUrlaubsantragService
         PruefeZeitraum(start, ende);
         // Der Antrag selbst zählt nicht mit, sonst würde er sich beim Verlängern mit sich selbst überschneiden (TF-19).
         await PruefeUeberschneidungAsync(antrag.MitarbeiterId, start, ende, eigeneId: id);
+        // Der Antrag selbst zählt hier ebenfalls nicht mit: Er ist noch nicht genehmigt (R7).
+        await PruefeResturlaubAsync(antrag.MitarbeiterId, start, ende);
 
         antrag.Startdatum = start;
         antrag.Enddatum = ende;
@@ -136,6 +139,7 @@ public class UrlaubsantragService(PersonalDbContext db) : IUrlaubsantragService
     /// <summary>
     /// Gemeinsamer Ablauf für Genehmigen und Ablehnen. R6: Nur ein beantragter Antrag darf den Status
     /// wechseln; sonst KonfliktException, und der Status bleibt unverändert (TF-16).
+    /// Beim Genehmigen wird außerdem der Resturlaub geprüft (R7).
     /// </summary>
     /// <param name="aktion">"genehmigt" oder "abgelehnt", für die Fehlermeldung.</param>
     private async Task<bool> StatusSetzenAsync(int id, UrlaubsStatus neuerStatus, string aktion)
@@ -150,6 +154,14 @@ public class UrlaubsantragService(PersonalDbContext db) : IUrlaubsantragService
         {
             throw new KonfliktException(
                 $"Der Urlaubsantrag kann nicht {aktion} werden: Er hat bereits den Status {antrag.Status}.");
+        }
+
+        // R7 noch einmal beim Genehmigen: Beantragte Anträge reservieren keine Tage. Mehrere Anträge,
+        // die einzeln passen, könnten zusammen sonst mehr Tage verbrauchen, als der Mitarbeiter hat.
+        // Reicht der Resturlaub nicht, bleibt der Antrag im Status "Beantragt".
+        if (neuerStatus == UrlaubsStatus.Genehmigt)
+        {
+            await PruefeResturlaubAsync(antrag.MitarbeiterId, antrag.Startdatum, antrag.Enddatum);
         }
 
         antrag.Status = neuerStatus;
@@ -193,6 +205,37 @@ public class UrlaubsantragService(PersonalDbContext db) : IUrlaubsantragService
             throw new KonfliktException(
                 $"Der Zeitraum überschneidet sich mit dem Urlaubsantrag vom {AlsText(ueberschneidung.Startdatum)} " +
                 $"bis {AlsText(ueberschneidung.Enddatum)} (Status {ueberschneidung.Status}).");
+        }
+    }
+
+    /// <summary>
+    /// R7: Wirft KonfliktException, wenn der Zeitraum mehr Werktage hat, als der Mitarbeiter noch
+    /// Resturlaub hat. Zum Resturlaub zählen nur genehmigte Anträge (siehe Mitarbeiter.BerechneResturlaub).
+    /// </summary>
+    /// <remarks>
+    /// Wie bei der Überschneidung bewusst in Kauf genommen: Zwei fast gleichzeitige Anfragen können
+    /// beide die Prüfung bestehen. Bei einem einzelnen HR-Anwender ist das kein Problem.
+    /// </remarks>
+    private async Task PruefeResturlaubAsync(int mitarbeiterId, DateOnly start, DateOnly ende)
+    {
+        // In der Datenbank nur nach dem Status filtern (Zahl), die Werktage rechnet C#.
+        var mitarbeiter = await db.Mitarbeiter
+            .AsNoTracking()
+            .Include(m => m.Urlaubsantraege.Where(a => a.Status == UrlaubsStatus.Genehmigt))
+            .FirstOrDefaultAsync(m => m.Id == mitarbeiterId);
+        if (mitarbeiter is null)
+        {
+            // Der Mitarbeiter wurde gerade gelöscht (zweite Anfrage gleichzeitig). Das Speichern
+            // danach scheitert ohnehin; hier gibt es nichts mehr zu prüfen.
+            return;
+        }
+
+        var verfuegbar = mitarbeiter.BerechneResturlaub();
+        // Die Werktage-Berechnung des Antrags wiederverwenden, auch für einen noch nicht gespeicherten Zeitraum.
+        var beantragt = new Urlaubsantrag { Startdatum = start, Enddatum = ende }.BerechneWerktage();
+        if (beantragt > verfuegbar)
+        {
+            throw new KonfliktException($"Nicht genug Urlaubstage: {verfuegbar} verfügbar, {beantragt} beantragt.");
         }
     }
 
