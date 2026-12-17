@@ -38,6 +38,9 @@
                       AutoGenerateColumns="False"
                       IsReadOnly="True"
                       SelectionMode="Single">
+                <!-- Spaltenbreiten: Eintritt, Urlaubstage und Resturlaub haben eine feste Breite, die immer reicht.
+                     Mit Width="Auto" neben Stern-Spalten drückt das DataGrid diese Spalten bei kleinem Fenster
+                     zusammen (#58). Die Textspalten teilen sich den Rest. -->
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Nachname" Binding="{Binding Nachname}" Width="*" />
                     <DataGridTextColumn Header="Vorname" Binding="{Binding Vorname}" Width="*" />
@@ -45,10 +48,10 @@
                     <DataGridTextColumn Header="Position" Binding="{Binding Position}" Width="*" />
                     <DataGridTextColumn Header="Abteilung" Binding="{Binding AbteilungName}" Width="*" />
                     <!-- Datumsformat dd-MM-yyyy (siehe App.xaml.cs, KulturEinstellen). -->
-                    <DataGridTextColumn Header="Eintritt" Binding="{Binding Eintrittsdatum, StringFormat=dd-MM-yyyy}" Width="Auto" />
+                    <DataGridTextColumn Header="Eintritt" Binding="{Binding Eintrittsdatum, StringFormat=dd-MM-yyyy}" Width="85" />
                     <!-- R7: Urlaubstage insgesamt und davon noch frei (Urlaubstage minus genehmigte Werktage, berechnet die API). -->
-                    <DataGridTextColumn Header="Urlaubstage" Binding="{Binding Urlaubstage}" Width="Auto" />
-                    <DataGridTextColumn Header="Resturlaub" Binding="{Binding Resturlaub}" Width="Auto" />
+                    <DataGridTextColumn Header="Urlaubstage" Binding="{Binding Urlaubstage}" Width="80" />
+                    <DataGridTextColumn Header="Resturlaub" Binding="{Binding Resturlaub}" Width="80" />
                 </DataGrid.Columns>
             </DataGrid>
         </DockPanel>

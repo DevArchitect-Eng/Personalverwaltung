@@ -44,13 +44,16 @@
                       AutoGenerateColumns="False"
                       IsReadOnly="True"
                       SelectionMode="Single">
+                <!-- Spaltenbreiten: Datum, Werktage und Status haben eine feste Breite, die immer reicht.
+                     Mit Width="Auto" neben einer Stern-Spalte drückt das DataGrid diese Spalten zusammen,
+                     dann wären Kopf und Werte abgeschnitten (#58). Den Rest bekommt der Name. -->
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Mitarbeiter" Binding="{Binding MitarbeiterName}" Width="*" />
                     <!-- Datumsformat dd-MM-yyyy (siehe App.xaml.cs, KulturEinstellen). -->
-                    <DataGridTextColumn Header="Von" Binding="{Binding Startdatum, StringFormat=dd-MM-yyyy}" Width="Auto" />
-                    <DataGridTextColumn Header="Bis" Binding="{Binding Enddatum, StringFormat=dd-MM-yyyy}" Width="Auto" />
-                    <DataGridTextColumn Header="Werktage" Binding="{Binding Werktage}" Width="Auto" />
-                    <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="Auto" />
+                    <DataGridTextColumn Header="Von" Binding="{Binding Startdatum, StringFormat=dd-MM-yyyy}" Width="85" />
+                    <DataGridTextColumn Header="Bis" Binding="{Binding Enddatum, StringFormat=dd-MM-yyyy}" Width="85" />
+                    <DataGridTextColumn Header="Werktage" Binding="{Binding Werktage}" Width="70" />
+                    <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="85" />
                 </DataGrid.Columns>
             </DataGrid>
         </DockPanel>
