@@ -74,6 +74,13 @@ Die Unit- und Integrationstests (xUnit) brauchen keine laufende API und verände
 
 Die manuellen Testfälle TF-17 und TF-18 und das Testprotokoll stehen in der Programmspezifikation (Kapitel 11).
 
+## Diagramme
+Die Diagramme in `Dokumentation/Diagramme` sind als Text in Mermaid geschrieben (`.mmd`). Die PNG-Bilder erzeugt das Kommandozeilenwerkzeug `mmdc` aus dem npm-Paket `@mermaid-js/mermaid-cli` (dafür wird Node.js benötigt), zum Beispiel im Hauptordner des Repositorys:
+```
+npx -y @mermaid-js/mermaid-cli -i Dokumentation/Diagramme/04_ER_Modell.mmd -o Dokumentation/Diagramme/04_ER_Modell.png -b white -s 2
+```
+Nach einer Änderung an einer `.mmd`-Datei das PNG neu erzeugen, das Bild in der Programmspezifikation ersetzen und die PDF neu exportieren.
+
 ## Arbeitsweise
 - Jedes Ticket wird in einem eigenen Branch umgesetzt: `<issue-nr>-<kurzbeschreibung>`, z. B. `17-api-integration-tests`.
 - Fertige Arbeit kommt per Pull Request nach `main`; im PR-Text steht `Closes #<nr>`, damit das Ticket beim Merge geschlossen wird.
